@@ -1,140 +1,43 @@
 # Chat API Specification
 
 ## Overview
-This document describes how the chat system works and what the backend API needs to implement.
+The portfolio chat widget communicates with the Google ADK + FastAPI backend hosted on Google Cloud Run (`https://portfolio-chat-backend-1064111493675.us-central1.run.app`), with optional local override via `PUBLIC_CHAT_API_URL`.
 
-## How It Works
+## Endpoints
 
-### 1. **Chat Flow**
-1. User types a message and sends it
-2. Frontend sends the message + chat history to the backend
-3. Backend processes the message and generates a response
-4. Frontend receives the response and displays it in the chat
+### 1. Streaming Chat — `POST /api/chat/stream` (Primary)
+Returns `text/event-stream` Server-Sent Events with incremental tokens and live tool-use status updates.
 
-### 2. **API Endpoint**
-- **URL**: `/api/chat`
-- **Method**: `POST`
-- **Content-Type**: `application/json`
-
-### 3. **Request Format**
+**Request JSON:**
 ```json
 {
+  "sessionId": "optional-client-session-uuid",
   "messages": [
-    {
-      "role": "user",
-      "content": "Hello, how are you?"
-    },
-    {
-      "role": "assistant", 
-      "content": "I'm doing well, thank you! How can I help you today?"
-    }
+    { "role": "user", "content": "Where does Panagiotis work?" },
+    { "role": "assistant", "content": "He is a Software Engineer & AI Researcher at Google..." }
   ],
-  "currentMessage": "Tell me about your experience"
+  "currentMessage": "Tell me about his CASSANDRA paper"
 }
 ```
 
-#### Request Fields:
-- `messages`: Array of previous conversation messages
-- `currentMessage`: The new message the user just sent
-- `role`: Either "user" (from user) or "assistant" (from AI/bot)
-- `content`: The actual message text
+**SSE Events:**
+- `event: tool_start` — `{ "type": "tool_start", "tool": "read_paper", "label": "Reading CASSANDRA (2026)...", "paper_id": "cassandra-2026" }`
+- `event: tool_end` — `{ "type": "tool_end", "tool": "read_paper" }`
+- `event: token` — `{ "type": "token", "text": "..." }`
+- `event: done` — `{ "type": "done", "text": "...", "tools_used": ["read_paper"] }`
+- `event: error` — `{ "type": "error", "error": "..." }`
 
-### 4. **Response Format**
+### 2. Synchronous Chat — `POST /api/chat` (Fallback)
+Accepts the same request payload and returns:
 ```json
 {
-  "message": "I have experience in web development, machine learning, and research. I've worked on projects involving React, Python, and data analysis. What specific area would you like to know more about?"
+  "message": "...",
+  "tools_used": ["read_paper"]
 }
 ```
 
-#### Response Fields:
-- `message`: The AI's response text that will be displayed to the user
+### 3. Transcript Submission — `POST /api/submit-transcript`
+Called non-blockingly via `navigator.sendBeacon` / `fetch(..., { keepalive: true })` when a visitor hides or leaves the page after at least one user message. Queues server-side logging and deduplicated Gmail summary notifications.
 
-### 5. **Expected Behavior**
-
-#### **Message Processing**
-- Backend receives the current message + full conversation history
-- Backend should use this context to generate a relevant response
-- Response should be natural and conversational
-- Response should reference the user's question and provide helpful information
-
-#### **Context Awareness**
-- The system sends the full conversation history, so the AI can:
-  - Remember what was discussed earlier
-  - Provide consistent responses
-  - Build on previous conversation
-  - Avoid repeating information already shared
-
-#### **Response Quality**
-- Responses should be helpful and informative
-- Keep responses conversational and friendly
-- Provide specific, relevant information about the portfolio owner
-- If the question is unclear, ask for clarification
-
-### 6. **Example Conversation Flow**
-
-#### **Request 1:**
-```json
-{
-  "messages": [],
-  "currentMessage": "Hello"
-}
-```
-
-#### **Response 1:**
-```json
-{
-  "message": "Hello! I'm here to help you learn more about my background, experience, and projects. What would you like to know?"
-}
-```
-
-#### **Request 2:**
-```json
-{
-  "messages": [
-    {"role": "user", "content": "Hello"},
-    {"role": "assistant", "content": "Hello! I'm here to help you learn more about my background, experience, and projects. What would you like to know?"}
-  ],
-  "currentMessage": "Tell me about your research"
-}
-```
-
-#### **Response 2:**
-```json
-{
-  "message": "I've worked on several research projects in machine learning and data science. My main areas include natural language processing, computer vision, and predictive modeling. I've published papers and presented at conferences. Would you like me to elaborate on any specific research area or project?"
-}
-```
-
-### 7. **Error Handling**
-
-#### **Success Response**
-- HTTP Status: `200 OK`
-- Include the response message in JSON format
-
-#### **Error Response**
-- HTTP Status: `4xx` or `5xx` as appropriate
-- Frontend will show a fallback message to the user
-- Log the error on the backend for debugging
-
-### 8. **Performance Considerations**
-- Response time should be reasonable (under 2-3 seconds)
-- The API should handle concurrent requests
-- Consider implementing rate limiting if needed
-- Cache common responses if possible
-
-### 9. **Security Considerations**
-- Validate input data
-- Sanitize user messages to prevent injection attacks
-- Implement appropriate authentication if needed
-- Log requests for monitoring and debugging
-
-### 10. **Testing**
-Test your API with various scenarios:
-- Empty conversation (first message)
-- Long conversations (many messages)
-- Different types of questions
-- Edge cases (very long messages, special characters)
-- Error conditions
-
-## Summary
-The chat system is straightforward: it sends conversation history + new message, expects a relevant response back. The key is maintaining context awareness and providing helpful, conversational responses that enhance the user's understanding of the portfolio owner's background and experience.
+### 4. Health Check — `GET /health`
+Returns backend readiness, compiled paper count, active model, and current UTC timestamp.

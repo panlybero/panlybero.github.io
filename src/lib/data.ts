@@ -1,5 +1,3 @@
-import { title } from "framer-motion/client";
-
 export const personalInfo = {
   name: "Panagiotis Lymperopoulos",
   location: "Boston, US",
@@ -8,10 +6,19 @@ export const personalInfo = {
   linkedin: "https://www.linkedin.com/in/panagiotis-lymperopoulos-34912b191/",
   profilePicture: "/profile.png",
   heroDescription:
-    "**Software Engineer** and **AI Researcher** at Google, with a PhD in Computer Science from Tufts University. Currently working on **Continual Learning Agents** and **Neurosymbolic AI**. Passionate about learning, creating and reasoning - and making machines do the same.",
+    "**Software Engineer** and **AI Researcher** at Google, with a PhD in Computer Science from Tufts University. Currently working on **Agent Evals**, **Self-Improvement**, and **Continual Learning**, with a research background in **Neurosymbolic AI**. Passionate about learning, creating and reasoning - and making machines do the same.",
 };
 
 export const workExperience = [
+  {
+    company: "Google",
+    location: "Boston, US",
+    position: "Software Engineer & AI Researcher",
+    period: "2026 - Present",
+    achievements: [
+      "- Working on agent evaluations, self-improvement, and continual learning.",
+    ],
+  },
   {
     company: "Skyfall",
     location: "New York City, US (Remote)",

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 export type ComponentType = 'project' | 'experience' | 'skill' | 'education' | 'research';
 
@@ -13,72 +13,97 @@ const DEFAULT_CONFIG: TooltipConfig = {
   showDelay: 2000,
   hideDelay: 3000,
   randomIntervalMin: 15000,
-  randomIntervalMax: 30000
+  randomIntervalMax: 30000,
+};
+
+const TOOLTIP_MESSAGES = [
+  "Hey there! 👋",
+  "Have Questions? I'm here!",
+  "Let's chat! 💬",
+  "Questions? Ask me anything!",
+  "What's on your mind? 🤔",
+  "Let's talk! 💭",
+];
+
+const CONTEXTUAL_MESSAGES: Record<ComponentType, string[]> = {
+  project: ["Questions about this project? I've read the paper! 🔬"],
+  experience: ["Ask me about Panagiotis's experience! 📚"],
+  skill: ["This skill has been really useful in his projects! ⚡"],
+  education: ["Ask me anything about his education! 📚"],
+  research: ["Questions about this project? I've read the paper! 🔬"],
 };
 
 export const useTooltipManager = (config: Partial<TooltipConfig> = {}) => {
   const [showTooltip, setShowTooltip] = useState(false);
   const [currentTooltip, setCurrentTooltip] = useState('');
-  
-  const finalConfig = { ...DEFAULT_CONFIG, ...config };
 
-  const tooltipMessages = [
-    "Hey there! 👋",
-    "Have Questions? I'm here!",
-    "Let's chat! 💬",
-    "Questions? Ask me anything!",
-    "What's on your mind? 🤔",
-    "Let's talk! 💭"
-  ];
+  const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const delayedRandomTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const contextualMessages: Record<ComponentType, string[]> = {
-    project: ["Questions about this project? I've read the paper! 🔬"],
-    experience: ["I learned so much from this experience! 📚"],
-    skill: ["This skill has been really useful in my projects! ⚡"],
-    education: ["Ask me anything about my education! 📚"],
-    research: ["Questions about this project? I've read the paper! 🔬"]
-  };
+  const showDelay = config.showDelay ?? DEFAULT_CONFIG.showDelay;
+  const hideDelay = config.hideDelay ?? DEFAULT_CONFIG.hideDelay;
+  const randomIntervalMin = config.randomIntervalMin ?? DEFAULT_CONFIG.randomIntervalMin;
+  const randomIntervalMax = config.randomIntervalMax ?? DEFAULT_CONFIG.randomIntervalMax;
+
+  const scheduleHide = useCallback(
+    (durationMs: number) => {
+      if (hideTimerRef.current) {
+        clearTimeout(hideTimerRef.current);
+      }
+      hideTimerRef.current = setTimeout(() => {
+        setShowTooltip(false);
+        hideTimerRef.current = null;
+      }, durationMs);
+    },
+    [],
+  );
 
   const showRandomTooltip = useCallback(() => {
-    const randomMessage = tooltipMessages[Math.floor(Math.random() * tooltipMessages.length)];
+    const randomMessage =
+      TOOLTIP_MESSAGES[Math.floor(Math.random() * TOOLTIP_MESSAGES.length)];
     setCurrentTooltip(randomMessage);
     setShowTooltip(true);
-    
-    setTimeout(() => setShowTooltip(false), finalConfig.hideDelay);
-  }, [finalConfig.hideDelay]);
+    scheduleHide(hideDelay);
+  }, [hideDelay, scheduleHide]);
 
-  const showContextualTooltip = useCallback((componentType: ComponentType) => {
-    const messages = contextualMessages[componentType];
-    const randomMessage = messages[Math.floor(Math.random() * messages.length)];
-    setCurrentTooltip(randomMessage);
-    setShowTooltip(true);
-    
-    // Contextual tooltips show longer
-    setTimeout(() => setShowTooltip(false), finalConfig.hideDelay + 1000);
-  }, [finalConfig.hideDelay]);
+  const showContextualTooltip = useCallback(
+    (componentType: ComponentType) => {
+      const messages = CONTEXTUAL_MESSAGES[componentType];
+      const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+      setCurrentTooltip(randomMessage);
+      setShowTooltip(true);
+      scheduleHide(hideDelay + 1000);
+    },
+    [hideDelay, scheduleHide],
+  );
 
   const hideTooltip = useCallback(() => {
+    if (hideTimerRef.current) {
+      clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
+    }
     setShowTooltip(false);
   }, []);
 
-  // Auto-show tooltips effect
   useEffect(() => {
-    // Show first tooltip after initial delay
-    const initialTimer = setTimeout(showRandomTooltip, finalConfig.showDelay);
+    const initialTimer = setTimeout(showRandomTooltip, showDelay);
 
-    // Set up interval to show tooltips randomly
     const interval = setInterval(() => {
-      const randomDelay = Math.random() * 
-        (finalConfig.randomIntervalMax - finalConfig.randomIntervalMin) + 
-        finalConfig.randomIntervalMin;
-      setTimeout(showRandomTooltip, randomDelay);
-    }, finalConfig.randomIntervalMax);
+      const randomDelay =
+        Math.random() * (randomIntervalMax - randomIntervalMin) + randomIntervalMin;
+      if (delayedRandomTimerRef.current) {
+        clearTimeout(delayedRandomTimerRef.current);
+      }
+      delayedRandomTimerRef.current = setTimeout(showRandomTooltip, randomDelay);
+    }, randomIntervalMax);
 
     return () => {
       clearTimeout(initialTimer);
       clearInterval(interval);
+      if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+      if (delayedRandomTimerRef.current) clearTimeout(delayedRandomTimerRef.current);
     };
-  }, [finalConfig.showDelay, finalConfig.randomIntervalMin, finalConfig.randomIntervalMax, showRandomTooltip]);
+  }, [showDelay, randomIntervalMin, randomIntervalMax, showRandomTooltip]);
 
   return {
     showTooltip,
@@ -86,6 +111,5 @@ export const useTooltipManager = (config: Partial<TooltipConfig> = {}) => {
     showRandomTooltip,
     showContextualTooltip,
     hideTooltip,
-    contextualMessages
   };
 };
