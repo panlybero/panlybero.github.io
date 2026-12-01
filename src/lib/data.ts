@@ -1,6 +1,6 @@
 export const personalInfo = {
   name: "Panagiotis Lymperopoulos",
-  location: "Boston, US",
+  location: "New York City, US",
   email: "panliberopoulos@gmail.com",
   github: "https://github.com/panlybero",
   linkedin: "https://www.linkedin.com/in/panagiotis-lymperopoulos-34912b191/",
@@ -12,7 +12,7 @@ export const personalInfo = {
 export const workExperience = [
   {
     company: "Google",
-    location: "Boston, US",
+    location: "New York City, US",
     position: "Software Engineer & AI Researcher",
     period: "2026 - Present",
     achievements: [

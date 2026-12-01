@@ -148,6 +148,12 @@ const ChatBubble: React.FC = () => {
   }, [hideTooltip]);
 
   useEffect(() => {
+    if (isOpen) {
+      void chatApiService.warmUp();
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
     const submitIfNeeded = () => {
       const { sessionId: currentSessionId, getConversationHistory: readHistory } =
         latestTranscriptRef.current;

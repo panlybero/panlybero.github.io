@@ -43,9 +43,25 @@ const DEFAULT_API_BASE_URL =
 class ChatApiService {
   private baseUrl: string;
   private lastSubmittedKey: string | null = null;
+  private lastWarmUpAt = 0;
 
   constructor(baseUrl: string = DEFAULT_API_BASE_URL) {
     this.baseUrl = baseUrl.replace(/\/+$/, '');
+  }
+
+  async warmUp(cooldownMs: number = 5 * 60 * 1000): Promise<void> {
+    const now = Date.now();
+    if (now - this.lastWarmUpAt < cooldownMs) return;
+    this.lastWarmUpAt = now;
+
+    try {
+      const response = await fetch(`${this.baseUrl}/health`, { method: 'GET' });
+      if (!response.ok) {
+        this.lastWarmUpAt = 0;
+      }
+    } catch {
+      this.lastWarmUpAt = 0;
+    }
   }
 
   async sendMessage(
