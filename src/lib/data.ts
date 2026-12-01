@@ -4,7 +4,7 @@ export const personalInfo = {
   email: "panliberopoulos@gmail.com",
   github: "https://github.com/panlybero",
   linkedin: "https://www.linkedin.com/in/panagiotis-lymperopoulos-34912b191/",
-  profilePicture: "/profile.png",
+  profilePicture: "/profile.webp",
   heroDescription:
     "**Software Engineer** and **AI Researcher** at Google, with a PhD in Computer Science from Tufts University. Currently working on **Agent Evals**, **Self-Improvement**, and **Continual Learning**, with a research background in **Neurosymbolic AI**. Passionate about learning, creating and reasoning - and making machines do the same.",
 };
