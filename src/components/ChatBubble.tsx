@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, GripVertical, Trash2 } from 'lucide-react';
+import { X, Send, Square, GripVertical, Trash2, Loader2, Check, BookOpen } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
-import { useChatMessages } from '../lib/useChatMessages';
+import { useChatMessages, type ActivityStep } from '../lib/useChatMessages';
 import { useTooltipManager, type ComponentType } from '../lib/useTooltipManager';
 import { chatApiService } from '../lib/chatApi';
 
@@ -27,6 +27,7 @@ const ChatBubble: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [chatSize, setChatSize] = useState({ width: 340, height: 420 });
   const [isResizing, setIsResizing] = useState(false);
   const [resizeDirection, setResizeDirection] = useState<'horizontal' | 'vertical' | 'corner' | null>(null);
@@ -34,14 +35,16 @@ const ChatBubble: React.FC = () => {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const activeBotIdRef = useRef<string | null>(null);
 
   const {
     sessionId,
     messages,
     addUserMessage,
     startBotMessage,
+    pushBotStep,
+    completeBotTool,
     appendBotToken,
-    setBotStatus,
     finalizeBotMessage,
     clearMessages,
     getConversationHistory,
@@ -64,6 +67,7 @@ const ChatBubble: React.FC = () => {
     setIsLoading(true);
 
     const botMessage = startBotMessage();
+    activeBotIdRef.current = botMessage.id;
     const controller = new AbortController();
     abortControllerRef.current = controller;
 
@@ -75,7 +79,11 @@ const ChatBubble: React.FC = () => {
           currentMessage: currentInput,
         },
         {
-          onStatus: (label) => setBotStatus(botMessage.id, label),
+          onStatus: (label) => pushBotStep(botMessage.id, label, 'status'),
+          onToolStart: (ev) =>
+            pushBotStep(botMessage.id, ev.label, 'tool', ev.paperId),
+          onToolEnd: (ev) =>
+            completeBotTool(botMessage.id, ev.label, ev.paperId),
           onToken: (chunk) => appendBotToken(botMessage.id, chunk),
         },
         controller.signal,
@@ -94,6 +102,7 @@ const ChatBubble: React.FC = () => {
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
+        finalizeBotMessage(botMessage.id, 'Stopped.');
         return;
       }
       console.error('Error sending message:', error);
@@ -105,8 +114,21 @@ const ChatBubble: React.FC = () => {
       if (abortControllerRef.current === controller) {
         abortControllerRef.current = null;
       }
+      if (activeBotIdRef.current === botMessage.id) {
+        activeBotIdRef.current = null;
+      }
       setIsLoading(false);
     }
+  };
+
+  const handleStopGeneration = () => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    if (activeBotIdRef.current) {
+      finalizeBotMessage(activeBotIdRef.current, 'Stopped.');
+      activeBotIdRef.current = null;
+    }
+    setIsLoading(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -119,9 +141,22 @@ const ChatBubble: React.FC = () => {
   const handleClearChat = () => {
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
+    activeBotIdRef.current = null;
     setIsLoading(false);
     clearMessages();
   };
+
+  useEffect(() => {
+    if (!isLoading) {
+      setElapsedSeconds(0);
+      return;
+    }
+    setElapsedSeconds(0);
+    const timer = setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isLoading]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -308,77 +343,132 @@ const ChatBubble: React.FC = () => {
 
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
-              {messages.map((message) => (
-                <motion.div
-                  key={message.id}
-                  className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.05 }}
-                >
-                  <div
-                    className={`px-3 py-2 rounded-2xl ${
-                      message.isUser
-                        ? 'max-w-xs bg-gradient-to-r from-blue-500 to-purple-600 text-white'
-                        : 'max-w-md bg-gray-100 text-gray-800'
-                    }`}
+              {messages.map((message) => {
+                const steps = message.steps ?? [];
+                const sourcePills: ActivityStep[] = [];
+                const seenSources = new Set<string>();
+                for (const step of steps) {
+                  if (step.kind === 'tool' && step.state === 'done' && !seenSources.has(step.label)) {
+                    seenSources.add(step.label);
+                    sourcePills.push(step);
+                  }
+                }
+
+                return (
+                  <motion.div
+                    key={message.id}
+                    className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.05 }}
                   >
-                    {message.isStreaming && !message.text ? (
-                      <div className="space-y-1">
-                        <div className="flex items-center space-x-2 py-1">
-                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" />
-                          <div
-                            className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-                            style={{ animationDelay: '0.1s' }}
-                          />
-                          <div
-                            className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-                            style={{ animationDelay: '0.2s' }}
-                          />
+                    <div
+                      className={`px-3 py-2 rounded-2xl ${
+                        message.isUser
+                          ? 'max-w-xs bg-gradient-to-r from-blue-500 to-purple-600 text-white'
+                          : 'max-w-md bg-gray-100 text-gray-800'
+                      }`}
+                    >
+                      {message.isStreaming && !message.text ? (
+                        <div className="space-y-1.5 py-0.5 min-w-[200px]">
+                          {steps.length > 0 ? (
+                            steps.map((step) => {
+                              const displayLabel =
+                                step.state === 'active' &&
+                                step.label === 'Connecting...' &&
+                                elapsedSeconds >= 4
+                                  ? 'Waking up server...'
+                                  : step.label;
+                              return (
+                                <div
+                                  key={step.id}
+                                  className="flex items-start justify-between gap-2 text-xs"
+                                >
+                                  <div className="flex items-start gap-1.5 min-w-0">
+                                    {step.state === 'done' ? (
+                                      <Check
+                                        size={13}
+                                        className="text-emerald-600 mt-0.5 shrink-0"
+                                      />
+                                    ) : (
+                                      <Loader2
+                                        size={13}
+                                        className="text-blue-600 animate-spin mt-0.5 shrink-0"
+                                      />
+                                    )}
+                                    <span
+                                      className={
+                                        step.state === 'done'
+                                          ? 'text-gray-500 leading-snug'
+                                          : 'text-gray-700 font-medium leading-snug'
+                                      }
+                                    >
+                                      {displayLabel}
+                                    </span>
+                                  </div>
+                                  {step.state === 'active' && elapsedSeconds >= 2 && (
+                                    <span className="text-[11px] tabular-nums text-gray-400 shrink-0">
+                                      {elapsedSeconds}s
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })
+                          ) : (
+                            <div className="flex items-center space-x-2 py-1">
+                              <Loader2 size={13} className="text-blue-600 animate-spin" />
+                              <span className="text-xs text-gray-600">Working...</span>
+                            </div>
+                          )}
                         </div>
-                        <p className="text-xs text-gray-500">
-                          {message.status || 'AI is thinking...'}
-                        </p>
-                      </div>
-                    ) : (
-                      <>
-                        {message.status && (
-                          <p className="text-xs text-blue-600 font-medium mb-1">
-                            {message.status}
-                          </p>
-                        )}
-                        <div className={`chat-markdown ${message.isUser ? 'user-message' : ''}`}>
-                          <ReactMarkdown
-                            remarkPlugins={[remarkMath]}
-                            rehypePlugins={[rehypeKatex]}
-                            components={{
-                              a: ({ ...props }) => (
-                                <a
-                                  {...props}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                />
-                              ),
-                            }}
+                      ) : (
+                        <>
+                          {sourcePills.length > 0 && (
+                            <div className="flex flex-wrap gap-1 mb-1.5">
+                              {sourcePills.map((pill) => (
+                                <span
+                                  key={pill.id}
+                                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/70 text-[11px] font-medium"
+                                >
+                                  <BookOpen size={11} className="shrink-0" />
+                                  <span>{pill.label}</span>
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          <div className={`chat-markdown ${message.isUser ? 'user-message' : ''}`}>
+                            <ReactMarkdown
+                              remarkPlugins={[remarkMath]}
+                              rehypePlugins={[rehypeKatex]}
+                              components={{
+                                a: ({ ...props }) => (
+                                  <a
+                                    {...props}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  />
+                                ),
+                              }}
+                            >
+                              {message.text}
+                            </ReactMarkdown>
+                          </div>
+                          <p
+                            className={`text-xs mt-1 ${
+                              message.isUser ? 'text-blue-100' : 'text-gray-500'
+                            }`}
                           >
-                            {message.text}
-                          </ReactMarkdown>
-                        </div>
-                        <p
-                          className={`text-xs mt-1 ${
-                            message.isUser ? 'text-blue-100' : 'text-gray-500'
-                          }`}
-                        >
-                          {message.timestamp.toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </p>
-                      </>
-                    )}
-                  </div>
-                </motion.div>
-              ))}
+                            {message.timestamp.toLocaleTimeString([], {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
 
               <div ref={messagesEndRef} />
             </div>
@@ -394,18 +484,25 @@ const ChatBubble: React.FC = () => {
                   placeholder="Type your message..."
                   className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm text-gray-800 placeholder-gray-500"
                 />
-                <button
-                  onClick={() => void handleSendMessage()}
-                  disabled={!inputText.trim() || isLoading}
-                  aria-label="Send message"
-                  className="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg hover:from-blue-600 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center"
-                >
-                  {isLoading ? (
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  ) : (
+                {isLoading ? (
+                  <button
+                    onClick={handleStopGeneration}
+                    title="Stop generating"
+                    aria-label="Stop generating"
+                    className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg transition-all duration-200 flex items-center justify-center"
+                  >
+                    <Square size={15} className="fill-current" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => void handleSendMessage()}
+                    disabled={!inputText.trim()}
+                    aria-label="Send message"
+                    className="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg hover:from-blue-600 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center"
+                  >
                     <Send size={16} />
-                  )}
-                </button>
+                  </button>
+                )}
               </div>
             </div>
 

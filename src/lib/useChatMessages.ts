@@ -1,13 +1,21 @@
 import { useState, useCallback } from 'react';
 import type { ChatMessage } from './chatApi';
 
+export interface ActivityStep {
+  id: string;
+  label: string;
+  state: 'active' | 'done';
+  kind: 'status' | 'tool';
+  paperId?: string;
+}
+
 export interface Message {
   id: string;
   text: string;
   isUser: boolean;
   timestamp: Date;
   isWelcome?: boolean;
-  status?: string;
+  steps?: ActivityStep[];
   isStreaming?: boolean;
 }
 
@@ -17,9 +25,19 @@ export interface ChatHistory {
   addUserMessage: (text: string) => Message;
   addBotMessage: (text: string) => Message;
   startBotMessage: () => Message;
+  pushBotStep: (
+    id: string,
+    label: string,
+    kind: 'status' | 'tool',
+    paperId?: string,
+  ) => void;
+  completeBotTool: (
+    id: string,
+    completedLabel: string,
+    paperId?: string,
+  ) => void;
   appendBotToken: (id: string, chunk: string) => void;
-  setBotStatus: (id: string, status: string | undefined) => void;
-  finalizeBotMessage: (id: string, finalText?: string) => void;
+  finalizeBotMessage: (id: string, fallbackText?: string) => void;
   clearMessages: () => void;
   getConversationHistory: () => ChatMessage[];
 }
@@ -74,39 +92,131 @@ export const useChatMessages = (): ChatHistory => {
       isUser: false,
       timestamp: new Date(),
       isStreaming: true,
+      steps: [
+        {
+          id: createId(),
+          label: 'Connecting...',
+          state: 'active',
+          kind: 'status',
+        },
+      ],
     };
     setMessages((prev) => [...prev, botMessage]);
     return botMessage;
   }, []);
 
+  const pushBotStep = useCallback(
+    (id: string, label: string, kind: 'status' | 'tool', paperId?: string) => {
+      setMessages((prev) =>
+        prev.map((msg) => {
+          if (msg.id !== id) return msg;
+          const existing = msg.steps ?? [];
+
+          // Replace initial placeholder status cleanly once real backend progress arrives.
+          const isOnlyPlaceholder =
+            existing.length === 1 &&
+            existing[0].kind === 'status' &&
+            existing[0].label === 'Connecting...';
+
+          const baseSteps: ActivityStep[] = isOnlyPlaceholder
+            ? []
+            : existing.map((step) =>
+                step.kind === 'status' && step.state === 'active'
+                  ? { ...step, state: 'done' as const }
+                  : step,
+              );
+
+          const nextSteps = [
+            ...baseSteps,
+            {
+              id: createId(),
+              label,
+              state: 'active' as const,
+              kind,
+              paperId,
+            },
+          ].slice(-6);
+
+          return { ...msg, steps: nextSteps };
+        }),
+      );
+    },
+    [],
+  );
+
+  const completeBotTool = useCallback(
+    (id: string, completedLabel: string, paperId?: string) => {
+      setMessages((prev) =>
+        prev.map((msg) => {
+          if (msg.id !== id) return msg;
+          const steps = msg.steps ?? [];
+          let targetIdx = -1;
+          for (let i = steps.length - 1; i >= 0; i--) {
+            const s = steps[i];
+            if (s.kind === 'tool' && s.state === 'active') {
+              if (!paperId || !s.paperId || s.paperId === paperId) {
+                targetIdx = i;
+                break;
+              }
+            }
+          }
+
+          if (targetIdx === -1) {
+            return {
+              ...msg,
+              steps: [
+                ...steps,
+                {
+                  id: createId(),
+                  label: completedLabel,
+                  state: 'done' as const,
+                  kind: 'tool' as const,
+                  paperId,
+                },
+              ].slice(-6),
+            };
+          }
+
+          return {
+            ...msg,
+            steps: steps.map((s, idx) =>
+              idx === targetIdx
+                ? { ...s, state: 'done' as const, label: completedLabel }
+                : s,
+            ),
+          };
+        }),
+      );
+    },
+    [],
+  );
+
   const appendBotToken = useCallback((id: string, chunk: string) => {
     setMessages((prev) =>
-      prev.map((msg) =>
-        msg.id === id
-          ? { ...msg, text: msg.text + chunk, status: undefined }
-          : msg,
-      ),
+      prev.map((msg) => {
+        if (msg.id !== id) return msg;
+        const steps = msg.steps?.map((s) =>
+          s.state === 'active' ? { ...s, state: 'done' as const } : s,
+        );
+        return { ...msg, text: msg.text + chunk, steps };
+      }),
     );
   }, []);
 
-  const setBotStatus = useCallback((id: string, status: string | undefined) => {
+  const finalizeBotMessage = useCallback((id: string, fallbackText?: string) => {
     setMessages((prev) =>
-      prev.map((msg) => (msg.id === id ? { ...msg, status } : msg)),
-    );
-  }, []);
-
-  const finalizeBotMessage = useCallback((id: string, finalText?: string) => {
-    setMessages((prev) =>
-      prev.map((msg) =>
-        msg.id === id
-          ? {
-              ...msg,
-              text: finalText !== undefined && !msg.text ? finalText : msg.text,
-              status: undefined,
-              isStreaming: false,
-            }
-          : msg,
-      ),
+      prev.map((msg) => {
+        if (msg.id !== id) return msg;
+        const steps = msg.steps?.map((s) =>
+          s.state === 'active' ? { ...s, state: 'done' as const } : s,
+        );
+        return {
+          ...msg,
+          text: fallbackText !== undefined && !msg.text ? fallbackText : msg.text,
+          steps,
+          isStreaming: false,
+        };
+      }),
     );
   }, []);
 
@@ -130,8 +240,9 @@ export const useChatMessages = (): ChatHistory => {
     addUserMessage,
     addBotMessage,
     startBotMessage,
+    pushBotStep,
+    completeBotTool,
     appendBotToken,
-    setBotStatus,
     finalizeBotMessage,
     clearMessages,
     getConversationHistory,

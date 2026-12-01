@@ -31,8 +31,16 @@ export interface StreamEvent {
   error?: string;
 }
 
+export interface ToolActivityPayload {
+  tool?: string;
+  label: string;
+  paperId?: string;
+}
+
 export interface StreamHandlers {
-  onStatus?: (label: string | undefined) => void;
+  onStatus?: (label: string) => void;
+  onToolStart?: (event: ToolActivityPayload) => void;
+  onToolEnd?: (event: ToolActivityPayload) => void;
   onToken?: (chunk: string) => void;
 }
 
@@ -162,6 +170,7 @@ class ChatApiService {
       const processBlock = (block: string) => {
         const dataLines: string[] = [];
         for (const line of block.split('\n')) {
+          if (line.startsWith(':')) continue;
           if (line.startsWith('data:')) {
             dataLines.push(line.slice(5).trimStart());
           }
@@ -177,22 +186,32 @@ class ChatApiService {
 
         switch (event.type) {
           case 'status':
+            if (event.label) {
+              handlers.onStatus?.(event.label);
+            }
+            break;
           case 'tool_start':
-            handlers.onStatus?.(event.label || 'Thinking...');
+            handlers.onToolStart?.({
+              tool: event.tool,
+              label: event.label || 'Running tool...',
+              paperId: event.paper_id,
+            });
             break;
           case 'tool_end':
-            handlers.onStatus?.(undefined);
+            handlers.onToolEnd?.({
+              tool: event.tool,
+              label: event.label || 'Completed tool',
+              paperId: event.paper_id,
+            });
             break;
           case 'token':
             if (event.text) {
               receivedTokens = true;
               accumulated += event.text;
-              handlers.onStatus?.(undefined);
               handlers.onToken?.(event.text);
             }
             break;
           case 'done':
-            handlers.onStatus?.(undefined);
             if (!receivedTokens && event.text) {
               accumulated = event.text;
               receivedTokens = true;
