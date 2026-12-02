@@ -1,38 +1,33 @@
-import { education } from "@/lib/data";
-import TimelineItem from "./TimelineItem";
-import MotionWrapper from "./MotionWrapper";
+import React from "react";
+import { education } from "../lib/data";
 
-export default function EducationSection() {
+const EducationSection: React.FC = () => {
   return (
-    <section
-      id="education"
-      className="py-12 bg-gradient-to-b from-muted/10 to-background"
-    >
-      <div className="container max-w-4xl mx-auto px-6 md:px-4">
-        <MotionWrapper>
-          <h2 className="text-2xl font-bold mb-8 text-center md:text-left">
-            🎓 Education
-          </h2>
-        </MotionWrapper>
-
-        <div className="mb-8">
-          {education.map((edu, index) => (
-            <TimelineItem
-              key={edu.institution}
-              title={`${edu.degree}`}
-              subtitle={`🏛️ ${edu.institution}`}
-              date={`📅 ${edu.period}`}
-              isLast={index === education.length - 1}
-              index={index}
-              data-component="education"
-            >
-              <p className="text-sm text-muted-foreground mb-3">
-                📍 {edu.location}
-              </p>
-            </TimelineItem>
-          ))}
+    <section className="section" id="education">
+      <div className="section-row section-head">
+        <div className="gutter-label">04 / Training</div>
+        <div>
+          <h2 className="section-title">Education</h2>
         </div>
       </div>
+
+      {education.map((edu) => (
+        <div key={`${edu.institution}-${edu.period}`} className="section-row">
+          <div className="gutter-meta">
+            <span className="gutter-year">{edu.period}</span>
+            <span className="gutter-venue">{edu.location}</span>
+          </div>
+          <div>
+            <h3 className="role-title">
+              {edu.degree}{" "}
+              <span className="role-org">&middot; {edu.institution}</span>
+            </h3>
+            <p className="role-summary">{edu.note}</p>
+          </div>
+        </div>
+      ))}
     </section>
   );
-}
+};
+
+export default EducationSection;

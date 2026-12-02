@@ -1,247 +1,304 @@
-"use client";
+import React, { useMemo, useState } from "react";
+import { publications, type Publication, type PublicationCategory } from "../lib/data";
+import { openResearchAssistant } from "../lib/assistantEvents";
 
-import { useState, useMemo } from "react";
-import { motion } from "framer-motion";
-import { publications } from "@/lib/data";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-
-type SortType = "date" | "category";
-
-interface Publication {
-  title: string;
-  link: string;
-  image: string;
-  description: string;
-  category: string;
-  date: string;
+export interface PublicationsSectionProps {
+  defaultCategory?: "Selected" | "All";
+  standalone?: boolean;
 }
 
-export default function PublicationsSection() {
-  const [sortType, setSortType] = useState<SortType>("date");
+type CategoryFilter = "Selected" | "All" | PublicationCategory;
+type DrawerMode = "abstract" | "bibtex" | null;
 
-  const sortedPublications = useMemo(() => {
-    const sorted = [...publications];
-    
-    if (sortType === "date") {
-      return sorted.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    } else {
-      // Sort by category, then by date within each category
-      return sorted.sort((a, b) => {
-        if (a.category === b.category) {
-          return new Date(b.date).getTime() - new Date(a.date).getTime();
-        }
-        return a.category.localeCompare(b.category);
-      });
-    }
-  }, [sortType]);
+function renderHighlightedAuthors(authors: string): React.ReactNode {
+  const parts = authors.split(/(P\.\s*Lymperopoulos|Panagiotis\s+Lymperopoulos)/g);
+  return parts.map((part, idx) =>
+    /^(P\.\s*Lymperopoulos|Panagiotis\s+Lymperopoulos)$/.test(part) ? (
+      <strong key={idx}>{part}</strong>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    ),
+  );
+}
 
-  const groupedPublications = useMemo(() => {
-    if (sortType === "category") {
-      const grouped: Record<string, Publication[]> = {};
-      sortedPublications.forEach(pub => {
-        if (!grouped[pub.category]) {
-          grouped[pub.category] = [];
-        }
-        grouped[pub.category].push(pub);
-      });
-      
-      // Sort categories by number of papers (descending)
-      const sortedCategories = Object.entries(grouped).sort(([, papersA], [, papersB]) => {
-        return papersB.length - papersA.length;
-      });
-      
-      // Convert back to object with sorted order
-      const sortedGrouped: Record<string, Publication[]> = {};
-      sortedCategories.forEach(([category, papers]) => {
-        sortedGrouped[category] = papers;
-      });
-      
-      return sortedGrouped;
-    }
-    return null;
-  }, [sortedPublications, sortType]);
+const PublicationsSection: React.FC<PublicationsSectionProps> = ({
+  defaultCategory = "Selected",
+  standalone = false,
+}) => {
+  const [activeCategory, setActiveCategory] = useState<CategoryFilter>(defaultCategory);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [openDrawers, setOpenDrawers] = useState<Record<string, DrawerMode>>({});
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
-  const formatDate = (dateString: string) => {
-    // If the date string is just a year (e.g., "2025"), return it as is
-    if (/^\d{4}$/.test(dateString)) {
-      return dateString;
+  const selectedCount = useMemo(
+    () => publications.filter((p) => p.highlight).length,
+    [],
+  );
+
+  const categories: { id: CategoryFilter; label: string }[] = [
+    { id: "Selected", label: `Selected (${selectedCount})` },
+    { id: "All", label: `All (${publications.length})` },
+    { id: "Neurosymbolic AI", label: "Neurosymbolic AI" },
+    { id: "ML & Agents", label: "ML & Agents" },
+    { id: "ML for Science", label: "ML for Science" },
+  ];
+
+  const filteredPublications = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return publications.filter((pub) => {
+      if (activeCategory === "Selected" && !pub.highlight) return false;
+      if (
+        activeCategory !== "Selected" &&
+        activeCategory !== "All" &&
+        pub.category !== activeCategory
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      const haystack = `${pub.title} ${pub.authors} ${pub.venue} ${pub.venueShort} ${pub.year} ${pub.category}`.toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [activeCategory, searchQuery]);
+
+  const toggleDrawer = (id: string, mode: "abstract" | "bibtex") => {
+    setOpenDrawers((prev) => ({
+      ...prev,
+      [id]: prev[id] === mode ? null : mode,
+    }));
+  };
+
+  const handleCopyBibtex = (pub: Publication) => {
+    if (typeof navigator === "undefined" || !navigator.clipboard) return;
+    void navigator.clipboard.writeText(pub.bibtex).then(() => {
+      setCopiedId(pub.id);
+      setTimeout(() => {
+        setCopiedId((curr) => (curr === pub.id ? null : curr));
+      }, 1400);
+    });
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    if (value.trim() && activeCategory === "Selected") {
+      setActiveCategory("All");
     }
-    // Otherwise, extract just the year from a full date
-    const date = new Date(dateString);
-    return date.getFullYear().toString();
   };
 
   return (
-    <section className="py-16 px-4 max-w-7xl mx-auto">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="text-center mb-12"
-      >
-        <h2 className="text-4xl font-bold mb-4 bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-          Publications
-        </h2>
-        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          My published research contributions across various domains of artificial intelligence and machine learning.
-        </p>
-      </motion.div>
-
-      {/* Sort Toggle */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-        className="flex justify-center mb-8"
-      >
-        <div className="flex bg-muted rounded-lg p-1">
-          <Button
-            variant={sortType === "date" ? "default" : "ghost"}
-            size="sm"
-            onClick={() => setSortType("date")}
-            className="rounded-md"
-          >
-            Sort by Date
-          </Button>
-          <Button
-            variant={sortType === "category" ? "default" : "ghost"}
-            size="sm"
-            onClick={() => setSortType("category")}
-            className="rounded-md"
-          >
-            Sort by Category
-          </Button>
+    <section className="section" id="publications">
+      <div className="section-row section-head">
+        <div className="gutter-label">
+          {standalone ? (
+            <>
+              <a href="/" className="back-link">
+                &larr; Home
+              </a>
+              <div>Index</div>
+            </>
+          ) : (
+            "02 / Index"
+          )}
         </div>
-      </motion.div>
+        <div>
+          <div className="section-head-bar">
+            {standalone ? (
+              <h1 className="page-title">Publications</h1>
+            ) : (
+              <h2 className="section-title">Publications</h2>
+            )}
+            {!standalone && (
+              <a href="/publications" className="pub-page-link">
+                Full page &#8599;
+              </a>
+            )}
+          </div>
+          <p className="section-note">
+            Selected highlights and full bibliography across peer-reviewed venues and preprints.
+          </p>
+        </div>
+      </div>
 
-      {/* Publications Grid */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.4 }}
-        className="space-y-8"
-      >
-        {sortType === "date" ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {sortedPublications.map((publication, index) => (
-              <motion.div
-                key={publication.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                whileHover={{ y: -5 }}
-                className="h-full"
-              >
-                <Card className="h-full hover:shadow-lg transition-shadow duration-300">
-                  <div className="aspect-video bg-muted rounded-t-lg overflow-hidden">
-                    <img
-                      src={publication.image}
-                      alt={publication.title}
-                      className="w-full h-full object-cover object-top"
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        target.src = "/publications/default.svg";
-                      }}
-                    />
-                  </div>
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-purple-600 bg-purple-100 dark:bg-purple-900/20 px-2 py-1 rounded-full">
-                        {publication.category}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        {formatDate(publication.date)}
-                      </span>
-                    </div>
-                    <CardTitle className="text-lg leading-tight">
-                      <a
-                        href={publication.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:text-purple-600 transition-colors duration-200"
-                      >
-                        {publication.title}
-                      </a>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <CardDescription className="text-sm leading-relaxed">
-                      {publication.description}
-                    </CardDescription>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
+      <div className="section-row pub-controls-row">
+        <div className="gutter-meta" id="pubCountMeta">
+          Showing {filteredPublications.length} of {publications.length}
+        </div>
+        <div className="pub-toolbar">
+          <div
+            className="filter-tabs"
+            id="pubFilterTabs"
+            role="tablist"
+            aria-label="Publication categories"
+          >
+            {categories.map((cat) => {
+              const isActive = cat.id === activeCategory;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={isActive ? "filter-tab active" : "filter-tab"}
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveCategory(cat.id)}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+          <input
+            type="search"
+            className="pub-search"
+            id="pubSearchInput"
+            value={searchQuery}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            placeholder="Filter..."
+            aria-label="Filter publications"
+          />
+        </div>
+      </div>
+
+      <div className="pub-list" id="pubList">
+        {filteredPublications.length === 0 ? (
+          <div className="empty-state">
+            No publications match the current filter.
           </div>
         ) : (
-          <div className="space-y-12">
-            {groupedPublications && Object.entries(groupedPublications).map(([category, pubs], categoryIndex) => (
-              <motion.div
-                key={category}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: categoryIndex * 0.1 }}
-              >
-                <h3 className="text-2xl font-semibold mb-6 text-center bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-                  {category}
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {pubs.map((publication, index) => (
-                    <motion.div
-                      key={publication.title}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.6, delay: (categoryIndex * 0.1) + (index * 0.1) }}
-                      whileHover={{ y: -5 }}
-                      className="h-full"
-                    >
-                      <Card className="h-full hover:shadow-lg transition-shadow duration-300">
-                        <div className="aspect-video bg-muted rounded-t-lg overflow-hidden">
-                          <img
-                            src={publication.image}
-                            alt={publication.title}
-                            className="w-full h-full object-cover object-top"
-                            onError={(e) => {
-                              const target = e.target as HTMLImageElement;
-                              target.src = "/publications/default.svg";
-                            }}
-                          />
+          filteredPublications.map((pub) => {
+            const state = openDrawers[pub.id] ?? null;
+            const hasFigure =
+              Boolean(pub.image && !pub.image.endsWith("default.svg")) &&
+              !brokenImages[pub.id];
+
+            return (
+              <article key={pub.id} className="pub-item">
+                <div className="section-row">
+                  <div className="gutter-meta">
+                    <span className="gutter-year">{pub.year}</span>
+                    <span className="gutter-venue">{pub.venueShort}</span>
+                    {pub.highlight && (
+                      <span className="gutter-tag">Selected</span>
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="pub-title">
+                      {pub.url ? (
+                        <a
+                          href={pub.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {pub.title}
+                        </a>
+                      ) : (
+                        pub.title
+                      )}
+                    </h3>
+                    <p className="pub-authors">
+                      {renderHighlightedAuthors(pub.authors)}
+                    </p>
+                    <p className="pub-venue">{pub.venue}</p>
+
+                    <div className="pub-actions">
+                      <button
+                        type="button"
+                        className={`pub-action${state === "abstract" ? " active" : ""}`}
+                        data-toggle="abstract"
+                        onClick={() => toggleDrawer(pub.id, "abstract")}
+                      >
+                        Abstract
+                      </button>
+                      <button
+                        type="button"
+                        className={`pub-action${state === "bibtex" ? " active" : ""}`}
+                        data-toggle="bibtex"
+                        onClick={() => toggleDrawer(pub.id, "bibtex")}
+                      >
+                        BibTeX
+                      </button>
+                      <button
+                        type="button"
+                        className="pub-action"
+                        onClick={() =>
+                          openResearchAssistant(
+                            `Summarize "${pub.title}" (${pub.year})`,
+                          )
+                        }
+                      >
+                        Research Assistant
+                      </button>
+                      {pub.url && (
+                        <a
+                          className="pub-action"
+                          href={pub.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Paper &#8599;
+                        </a>
+                      )}
+                      {pub.codeUrl && (
+                        <a
+                          className="pub-action"
+                          href={pub.codeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Code &#8599;
+                        </a>
+                      )}
+                    </div>
+
+                    {state === "abstract" && (
+                      <div className="pub-drawer">
+                        <div
+                          className={`pub-abstract-grid${hasFigure ? " has-figure" : ""}`}
+                        >
+                          {hasFigure && (
+                            <div className="pub-figure">
+                              <img
+                                src={pub.image}
+                                alt={`Figure from ${pub.title}`}
+                                loading="lazy"
+                                onError={() =>
+                                  setBrokenImages((prev) => ({
+                                    ...prev,
+                                    [pub.id]: true,
+                                  }))
+                                }
+                              />
+                            </div>
+                          )}
+                          <p className="pub-abstract-text">{pub.abstract}</p>
                         </div>
-                        <CardHeader className="pb-3">
-                          <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm font-medium text-purple-600 bg-purple-100 dark:bg-purple-900/20 px-2 py-1 rounded-full">
-                              {publication.category}
-                            </span>
-                            <span className="text-sm text-muted-foreground">
-                              {formatDate(publication.date)}
-                            </span>
-                          </div>
-                          <CardTitle className="text-lg leading-tight">
-                            <a
-                              href={publication.link}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="hover:text-purple-600 transition-colors duration-200"
-                            >
-                              {publication.title}
-                            </a>
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <CardDescription className="text-sm leading-relaxed">
-                            {publication.description}
-                          </CardDescription>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  ))}
+                      </div>
+                    )}
+
+                    {state === "bibtex" && (
+                      <div className="pub-drawer">
+                        <div className="bibtex-head">
+                          <span>BibTeX citation</span>
+                          <button
+                            type="button"
+                            className="bibtex-copy"
+                            onClick={() => handleCopyBibtex(pub)}
+                          >
+                            {copiedId === pub.id ? "Copied" : "Copy"}
+                          </button>
+                        </div>
+                        <pre className="bibtex-pre">{pub.bibtex}</pre>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </motion.div>
-            ))}
-          </div>
+              </article>
+            );
+          })
         )}
-      </motion.div>
+      </div>
     </section>
   );
-}
+};
+
+export default PublicationsSection;

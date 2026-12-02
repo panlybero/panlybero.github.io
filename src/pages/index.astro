@@ -1,55 +1,32 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import GlassHeader from "@/components/GlassHeader";
+import MonographHeader from "@/components/MonographHeader";
 import HeroSection from "@/components/HeroSection";
+import ResearchFocusSection from "@/components/ResearchFocusSection";
+import PublicationsSection from "@/components/PublicationsSection";
 import ExperienceSection from "@/components/ExperienceSection";
-import SkillsSection from "@/components/SkillsSection";
-import ResearchHighlights from "@/components/ResearchHighlights";
-
 import EducationSection from "@/components/EducationSection";
+import TeachingSection from "@/components/TeachingSection";
 import Footer from "@/components/Footer";
-import ChatBubble from "@/components/ChatBubble";
+import ResearchAssistant from "@/components/ResearchAssistant";
 ---
 
 <Layout>
-  <GlassHeader client:only="react" />
-  <main class="min-h-screen">
-    <HeroSection client:only="react" />
-    <ResearchHighlights client:only="react" />
-    <ExperienceSection client:only="react" />
-    <EducationSection client:only="react" />
-    <SkillsSection client:only="react" />
-  
+  <MonographHeader client:load currentPage="home" />
+  <main id="top" class="container">
+    <HeroSection client:load />
+    <div class="double-rule" aria-hidden="true"></div>
+    <ResearchFocusSection />
+    <div class="double-rule" aria-hidden="true"></div>
+    <PublicationsSection client:load defaultCategory="Selected" />
+    <div class="double-rule" aria-hidden="true"></div>
+    <ExperienceSection />
+    <div class="double-rule" aria-hidden="true"></div>
+    <EducationSection />
+    <div class="double-rule" aria-hidden="true"></div>
+    <TeachingSection />
+    <div class="double-rule" aria-hidden="true"></div>
+    <Footer />
   </main>
-  <Footer client:only="react" />
-  <ChatBubble client:only="react" />
+  <ResearchAssistant client:load />
 </Layout>
-
-<script>
-  // Handle hash navigation after page load
-  function handleHashNavigation() {
-    const hash = window.location.hash;
-    if (hash) {
-      // Wait for React components to render
-      setTimeout(() => {
-        const element = document.querySelector(hash);
-        if (element) {
-          element.scrollIntoView({ 
-            behavior: 'smooth',
-            block: 'start'
-          });
-        }
-      }, 100);
-    }
-  }
-
-  // Run on page load
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', handleHashNavigation);
-  } else {
-    handleHashNavigation();
-  }
-
-  // Also handle hash changes (in case user navigates with hash)
-  window.addEventListener('hashchange', handleHashNavigation);
-</script>

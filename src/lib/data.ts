@@ -1,267 +1,577 @@
-export const personalInfo = {
+export interface Profile {
+  name: string;
+  monogram: string;
+  role: string;
+  orgKicker: string;
+  location: string;
+  email: string;
+  website: string;
+  github: string;
+  linkedin: string;
+  cvUrl: string;
+  photoUrl: string;
+}
+
+export interface ResearchPillar {
+  label: string;
+  title: string;
+  description: string;
+  topics: string[];
+}
+
+export interface ExperienceItem {
+  company: string;
+  location: string;
+  position: string;
+  period: string;
+  summary: string;
+  bullets: string[];
+}
+
+export interface EducationItem {
+  institution: string;
+  location: string;
+  degree: string;
+  period: string;
+  note: string;
+}
+
+export interface TeachingItem {
+  course: string;
+  role: string;
+  term: string;
+  institution: string;
+  topics: string;
+}
+
+export type PublicationCategory =
+  | "Neurosymbolic AI"
+  | "ML & Agents"
+  | "ML for Science";
+
+export interface Publication {
+  id: string;
+  title: string;
+  authors: string;
+  venue: string;
+  venueShort: string;
+  year: number;
+  category: PublicationCategory;
+  highlight: boolean;
+  url: string;
+  codeUrl?: string;
+  image: string;
+  abstract: string;
+  bibtex: string;
+}
+
+export const profile: Profile = {
   name: "Panagiotis Lymperopoulos",
+  monogram: "π^λ",
+  role: "Software Engineer & AI Researcher at Google",
+  orgKicker: "Google · NYC",
   location: "New York City, US",
   email: "panliberopoulos@gmail.com",
+  website: "https://plympe.com",
   github: "https://github.com/panlybero",
   linkedin: "https://www.linkedin.com/in/panagiotis-lymperopoulos-34912b191/",
-  profilePicture: "/profile.webp",
-  heroDescription:
-    "**Software Engineer** and **AI Researcher** at Google, with a PhD in Computer Science from Tufts University. Currently working on **Agent Evals**, **Self-Improvement**, and **Continual Learning**, with a research background in **Neurosymbolic AI**. Passionate about learning, creating and reasoning - and making machines do the same.",
+  cvUrl: "/CV.pdf",
+  photoUrl: "/profile.webp",
 };
 
-export const workExperience = [
+export const pillars: ResearchPillar[] = [
+  {
+    label: "Current · Google NYC",
+    title: "Agent Evals, Self-Improvement & Continual Learning",
+    description:
+      "Designing rigorous evaluation harnesses and learning mechanisms that help AI agents calibrate reliability, learn from feedback over time, and improve across open-ended tasks.",
+    topics: [
+      "Agent Evaluations",
+      "Self-Improvement",
+      "Continual Learning",
+      "Tool-Use Reliability",
+    ],
+  },
+  {
+    label: "Doctoral Research · Tufts PhD",
+    title: "Neurosymbolic AI & Symbol Grounding",
+    description:
+      "Bridged perception and symbolic reasoning with weak supervision, MCMC and score-matching grounding, generative proxies to prevent reasoning shortcuts, and causal world models.",
+    topics: [
+      "Symbol Grounding",
+      "World Models",
+      "Open-World Novelty",
+      "Graph Neural Networks",
+    ],
+  },
+];
+
+export const experience: ExperienceItem[] = [
   {
     company: "Google",
     location: "New York City, US",
     position: "Software Engineer & AI Researcher",
-    period: "2026 - Present",
-    achievements: [
-      "- Working on agent evaluations, self-improvement, and continual learning.",
+    period: "2026 – Present",
+    summary:
+      "Working on agent evaluations, self-improvement, and continual learning.",
+    bullets: [
+      "Developing agent evaluation methodologies and continual self-improvement workflows.",
     ],
   },
   {
     company: "Skyfall",
     location: "New York City, US (Remote)",
     position: "Research Intern",
-    period: "June 2025 - August 2025",
-    achievements: [
-      "- Developed World Models for LLM-based planning agents by integrating foundation models' implicit world knowledge with external and domain-specific data.",
-      "- Combined RAG, LLM-as-judge and probabilistic inference on graphical models to automatically design and optimize sparse world models for planning with MCTS.",
+    period: "Jun 2025 – Aug 2025",
+    summary:
+      "World models for LLM-based planning agents combining programmatic dynamics and probabilistic inference.",
+    bullets: [
+      "Developed hybrid world models integrating foundation models' implicit world knowledge with external and domain-specific data.",
+      "Combined RAG, LLM-as-judge, LLM-synthesized code, and probabilistic graphical models for planning with MCTS (MAPs & CASSANDRA).",
     ],
   },
   {
     company: "Agora Labs",
     location: "Rome, Italy (Remote)",
     position: "LLM Engineer",
-    period: "June 2024 - May 2025",
-    achievements: [
-      "- Led team of developers in development and deployment of customer-facing text-to-SQL and automated data preprocessing application.",
-      "- Designed and implemented information extraction pipeline for medical data, integrating traditional NLP workflows (NER, entity-linking) with LLMs.",
-      "- Focused on ensuring data privacy and security by deploying and fine-tuning local, open-source LLMs.",
+    period: "Jun 2024 – May 2025",
+    summary:
+      "Led production NLP/LLM engineering for privacy-preserving medical extraction and text-to-SQL systems.",
+    bullets: [
+      "Led a team of developers building and deploying a customer-facing text-to-SQL and automated data preprocessing application.",
+      "Designed and implemented a medical information extraction pipeline combining NER, entity linking, and local open-source LLMs.",
     ],
   },
   {
     company: "Optechain",
     location: "Athens, Greece",
     position: "Data Science Intern",
-    period: "June 2021 - August 2021",
-    achievements: [
-      "- Implemented ML pipeline for Data Cleaning, Training and Deployment of time-series prediction and computer-vision models on AzureML",
-      "- Developed infrastructure on the entire stack for querying deployed models, submitting results to database and serving them to end-users.",
+    period: "Jun 2021 – Aug 2021",
+    summary:
+      "End-to-end time-series and computer vision deployment pipelines on AzureML.",
+    bullets: [
+      "Implemented ML pipelines for data cleaning, training, and deployment of time-series prediction and computer-vision models on AzureML.",
+      "Developed full-stack infrastructure for querying deployed models, persisting results, and serving predictions to end users.",
     ],
   },
 ];
 
-export const education = [
+export const education: EducationItem[] = [
   {
     institution: "Tufts University",
     location: "Medford, MA",
-    degree: "PhD in Computer Science, MS in Data Science",
-    period: "August 2019 - June 2026",
+    degree: "PhD in Computer Science · MS in Data Science",
+    period: "2019 – 2026",
+    note: "Thesis work on neurosymbolic symbol grounding, open-world novelty adaptation, and tool-augmented LLM uncertainty.",
   },
   {
     institution: "University of California, Los Angeles (UCLA)",
     location: "Los Angeles, CA",
     degree: "Bachelor of Science in Computational and Systems Biology",
-    period: "September 2015 - June 2019",
-  },
-];
-export const skills = {
-  programmingLanguages: [
-    "Python",
-    "PyTorch",
-    "TensorFlow",
-    "Langchain",
-    "Autogen"
-  ],
-  frontendDevelopment: [
-  ],
-  backendDevelopment: [],
-  databaseAndStorage: [],
-  cloudAndDevOps: ["AzureML"],
-  toolsAndServices: [
-    "Deep Learning",
-    "Probabilistic Modeling",
-    "Reinforcement Learning",
-    "Graph Neural Networks",
-    "RAG",
-    "LLMs",
-    "LLM Agents",
-    "Agile Development",
-  ],
-};
-
-export const projects = [
-  {
-    title: "Efficient Generative Proxies for Neurosymbolic Learning",
-    link: "",
-    description: [
-      "- Proposed Efficient Generative Proxies (EGP), a framework that integrates reconstruction-based training into a generative modeling perspective to overcome reasoning shortcuts in neurosymbolic learning.",
-      "- Designed a reconstruction objective that encourages similar inputs to map to similar concepts, substantially reducing grounding ambiguity.",
-      "- Demonstrated significant improvements in grounding accuracy on the RSbench benchmark and the multi-concept ObjectMath dataset, published in Transactions on Machine Learning Research (TMLR).",
-    ],
-  },
-  {
-    title: "Act-to-Ground: Neurosymbolic Grounding for Planners",
-    link: "",
-    description: [
-      "- Developed Act-to-Ground (A2G), a framework for training neural grounding models for symbolic planners using weak supervision from environment interaction or demonstrations.",
-      "- Proposed a novel MCMC sampler and a score-matching objective to improve the stability and performance of neurosymbolic grounding models.",
-      "- Presented the framework and its successful evaluation in planning domains at the 19th Conference on Neurosymbolic Learning and Reasoning (NeSy 2025).",
-    ],
-  },
-  {
-    title: "Uncertainty Quantification for Tool-Using LLMs",
-    link: "",
-    description: [
-      "- Developed a novel method for quantifying the uncertainty of Large Language Model (LLM) question-answering systems that use external tools such as RAG or querying ML models.",
-      "- Presented results at the 24th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2025).",
-    ],
-  },
-  {
-    title: "Accelerating Infeasibility Analysis with Deep Learning",
-    link: "",
-    description: [
-      "- Created a graph neural network-based algorithm for accelerating infeasibility analysis of boolean constraint satisfaction problems.",
-      "- Achieved more than two orders of magnitude improvement on MUS enumeration for hard problems and presented findings at AISTATS 2024.",
-    ],
+    period: "2015 – 2019",
+    note: "Undergraduate research on scaling and branching principles of biological vascular networks.",
   },
 ];
 
-export const publications = [
+export const teaching: TeachingItem[] = [
   {
-    title: "CASSANDRA: Programmatic and Probabilistic Learning and Inference for Stochastic World Modeling",
-    link: "https://arxiv.org/abs/2601.18620",
-    description: "Building accurate world models for real-world planning, such as in business settings, is difficult when data is limited. In this work, we propose CASSANDRA, a neurosymbolic approach that uses large language models as a knowledge prior to build lightweight, interpretable world models for planning. By combining LLM-synthesized code for deterministic dynamics with LLM-guided structure learning for stochastic causal relationships, our method significantly improves transition prediction and planning performance in simulated business environments, from a coffee shop to a complex theme park.",
-    category: "Neurosymbolic AI",
-    date: "2026",
-    image: "/publications/default.svg"
+    course: "Generative Models",
+    role: "Teaching Assistant",
+    term: "Fall 2025",
+    institution: "Tufts University",
+    topics: "Probabilistic modeling, autoregressive models & Transformers, Diffusion",
   },
   {
-    title: "Towards Overcoming Reasoning Shortcuts in Neurosymbolic Learning via Efficient Generative Proxies",
-    link: "https://openreview.net/forum?id=Sl2aC9hiaN",
-    description: "Neurosymbolic AI systems that ground sensory inputs to symbolic concepts often suffer from 'reasoning shortcuts,' where inputs are mapped to unintended concepts due to limited supervision. We propose Efficient Generative Proxies (EGP), a framework that integrates reconstruction-based training into a generative modeling perspective, encouraging similar inputs to map to similar concepts. EGP subsumes several existing grounding approaches and substantially improves grounding accuracy across neurosymbolic learning benchmarks, including RSbench and the multi-concept ObjectMath dataset.",
-    category: "Neurosymbolic AI",
-    date: "2026",
-    image: "/publications/default.svg"
+    course: "Artificial Intelligence",
+    role: "Teaching Assistant",
+    term: "Spring 2025",
+    institution: "Tufts University",
+    topics: "Logic & planning, Bayesian networks, neural networks",
   },
   {
+    course: "Learning From Limited Labeled Data",
+    role: "Teaching Assistant",
+    term: "Fall 2024",
+    institution: "Tufts University",
+    topics: "Transfer learning, self/semi-supervised learning, few-shot learning",
+  },
+  {
+    course: "Probabilistic Robotics",
+    role: "Teaching Assistant",
+    term: "Spring 2024",
+    institution: "Tufts University",
+    topics: "Kalman & particle filters, planning & RL, ROS",
+  },
+  {
+    course: "Reinforcement Learning",
+    role: "Teaching Assistant",
+    term: "Fall 2023",
+    institution: "Tufts University",
+    topics: "Tabular methods, policy gradient, actor-critic",
+  },
+];
+
+export const publications: Publication[] = [
+  {
+    id: "cassandra-2026",
+    title:
+      "CASSANDRA: Programmatic and Probabilistic Learning and Inference for Stochastic World Modeling",
+    authors:
+      "Panagiotis Lymperopoulos, Abhiramon Rajasekharan, Ian Berlot-Attwell, Stéphane Aroca-Ouellette, Kaheer Suleman",
+    venue: "arXiv:2601.18620",
+    venueShort: "arXiv '26",
+    year: 2026,
+    category: "Neurosymbolic AI",
+    highlight: true,
+    url: "https://arxiv.org/abs/2601.18620",
+    image: "/publications/default.svg",
+    abstract:
+      "Factorizes world transition dynamics into deterministic executable code (action, dynamic, and precondition functions refined evolutionarily) and stochastic causal Bayesian networks (DAGs learned via simulated annealing with an LLM structural prior and quantile-regression conditional networks), outperforming baseline world models on MAPs and coffee-shop business simulations.",
+    bibtex: `@article{lymperopoulos2026cassandra,
+  title={CASSANDRA: Programmatic and Probabilistic Learning and Inference for Stochastic World Modeling},
+  author={Lymperopoulos, Panagiotis and Rajasekharan, Abhiramon and Berlot-Attwell, Ian and Aroca-Ouellette, St{\\'e}phane and Suleman, Kaheer},
+  journal={arXiv preprint arXiv:2601.18620},
+  year={2026}
+}`,
+  },
+  {
+    id: "egp-2026",
+    title:
+      "Towards Overcoming Reasoning Shortcuts in Neurosymbolic Learning via Efficient Generative Proxies",
+    authors: "Panagiotis Lymperopoulos, Liping Liu",
+    venue: "Transactions on Machine Learning Research (TMLR)",
+    venueShort: "TMLR '26",
+    year: 2026,
+    category: "Neurosymbolic AI",
+    highlight: true,
+    url: "https://openreview.net/forum?id=Sl2aC9hiaN",
+    codeUrl: "https://github.com/tufts-ml/egp-towards-overcoming-reasoning-shortcuts",
+    image: "/publications/default.svg",
+    abstract:
+      "Addresses reasoning shortcuts in weakly supervised neurosymbolic learning without expensive pixel-level reconstruction. Constructs a lightweight offline generative proxy (autoencoder + UMAP + GMM) and optimizes an approximate generative proxy loss alongside weak supervision, significantly lifting grounding accuracy on RSbench, ObjectMath, and MNAdd-Half.",
+    bibtex: `@article{lymperopoulos2026egp,
+  title={Towards Overcoming Reasoning Shortcuts in Neurosymbolic Learning via Efficient Generative Proxies},
+  author={Lymperopoulos, Panagiotis and Liu, Liping},
+  journal={Transactions on Machine Learning Research},
+  year={2026}
+}`,
+  },
+  {
+    id: "maps-2025",
     title: "Mini Amusement Parks (MAPs): A Testbed for Modelling Business Decisions",
-    link: "https://arxiv.org/abs/2511.15830",
-    description: "Evaluating AI agents on realistic, open-ended decision-making remains an open challenge, since existing benchmarks rarely combine long-horizon planning, environment learning, and spatial reasoning in one setting. We introduce Mini Amusement Parks (MAPs), an amusement-park business simulator designed to test these capabilities together. Benchmarking state-of-the-art agents against expert humans, we find experts outperform current systems by over 11x, revealing persistent weaknesses in long-horizon planning, sample-efficient learning, and reasoning under uncertainty.",
-    category: "Machine learning and NLP",
-    date: "2025",
-    image: "/publications/default.svg"
+    authors:
+      "Stéphane Aroca-Ouellette*, Ian Berlot-Attwell*, Panagiotis Lymperopoulos, Abhiramon Rajasekharan, Tongqi Zhu, Herin Kang, Kaheer Suleman, Sam Pasupalak",
+    venue: "arXiv:2511.15830",
+    venueShort: "arXiv '25",
+    year: 2025,
+    category: "ML & Agents",
+    highlight: false,
+    url: "https://arxiv.org/abs/2511.15830",
+    image: "/publications/default.svg",
+    abstract:
+      "Introduces an open-ended amusement-park business simulation testing long-horizon planning, active environment learning, and spatial reasoning under uncertainty. Frontier LLM agents and RL baselines reach at most 8.8% of expert human performance—an 11.4x–15.3x gap.",
+    bibtex: `@article{aroca2025maps,
+  title={Mini Amusement Parks (MAPs): A Testbed for Modelling Business Decisions},
+  author={Aroca-Ouellette, St{\\'e}phane and Berlot-Attwell, Ian and Lymperopoulos, Panagiotis and Rajasekharan, Abhiramon and Zhu, Tongqi and Kang, Herin and Suleman, Kaheer and Pasupalak, Sam},
+  journal={arXiv preprint arXiv:2511.15830},
+  year={2025}
+}`,
   },
-
   {
+    id: "act-to-ground-2025",
     title: "Act-to-Ground: A Framework for Symbol Grounding in Planning Domains",
-    link:"https://proceedings.mlr.press/v284/lymperopoulos25a.html",
-    description: "Neurosymbolic decision-making agents inherit many of the critical transparency and interpretability benefits of planning-based symbolic agents but also face one of their central challenges: the Symbol Grounding Problem (SGP). In this work we propose Act-to-Ground (A2G), a framework for training grounding models for symbolic planners with weak supervision obtained through environment interaction or demonstrations. We first cast the grounding problem as an inference problem and 1) use satisfiability-based planning to provide weak supervision to the grounding model by exploiting knowledge already built into the planning domain, 2) propose an MCMC sampler that enables sampling weak labels for grounding planners, 3) improve neurosymbolic grounding performance via a score-matching objective and 4) propose a learnability condition for learning grounding models for planners.",
+    authors: "Panagiotis Lymperopoulos, Liping Liu",
+    venue:
+      "19th International Conference on Neurosymbolic Learning and Reasoning (NeSy 2025), PMLR v284",
+    venueShort: "NeSy '25",
+    year: 2025,
     category: "Neurosymbolic AI",
-    date: "2025",
-    image: "/publications/a2g.png"
-
+    highlight: true,
+    url: "https://proceedings.mlr.press/v284/lymperopoulos25a.html",
+    image: "/publications/a2g.png",
+    abstract:
+      "Trains neural symbol grounding models for symbolic planners using weak supervision from environment interaction or demonstrations. Formulates grounding as inference constrained by SAT planning models, introducing an MCMC sampler with randomized projections and a score-matching objective.",
+    bibtex: `@inproceedings{lymperopoulos2025acttoground,
+  title={Act-to-Ground: A Framework for Symbol Grounding in Planning Domains},
+  author={Lymperopoulos, Panagiotis and Liu, Liping},
+  booktitle={Proceedings of the 19th International Conference on Neurosymbolic Learning and Reasoning (NeSy)},
+  series={PMLR},
+  volume={284},
+  year={2025}
+}`,
   },
-
   {
-    title: "Tools in the Loop: Quantifying Uncertainty of LLM Question Answering Systems That Use Tools",
-    link: "https://arxiv.org/pdf/2505.16113",
-    description: "Large Language Models (LLMs) often use external tools to improve their accuracy, but this creates new challenges in assessing their reliability. We introduce a framework to systematically measure the uncertainty that arises from both the LLM and the tools it uses. Our proposed method provides a more trustworthy confidence score for the final answer, enhancing the safety and reliability of tool-augmented LLM systems.",
-    category: "Machine learning and NLP",
-    date: "2025",
-    image: "/publications/tools-in-the-loop.png"
+    id: "tools-in-the-loop-2025",
+    title:
+      "Tools in the Loop: Quantifying Uncertainty of LLM Question Answering Systems That Use Tools",
+    authors: "Panagiotis Lymperopoulos, Vasanth Sarathy",
+    venue:
+      "24th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2025)",
+    venueShort: "AAMAS '25",
+    year: 2025,
+    category: "ML & Agents",
+    highlight: true,
+    url: "https://arxiv.org/pdf/2505.16113",
+    image: "/publications/tools-in-the-loop.png",
+    abstract:
+      "Models tool-calling LLM question answering as a sequential probabilistic process, combining external tool predictive uncertainty with LLM semantic and sequence entropy. Introduces the Strong Tool Approximation (STA) for practical uncertainty estimation across classifier tools and RAG.",
+    bibtex: `@inproceedings{lymperopoulos2025tools,
+  title={Tools in the Loop: Quantifying Uncertainty of LLM Question Answering Systems That Use Tools},
+  author={Lymperopoulos, Panagiotis and Sarathy, Vasanth},
+  booktitle={Proceedings of the 24th International Conference on Autonomous Agents and Multiagent Systems (AAMAS)},
+  pages={2645--2647},
+  year={2025}
+}`,
   },
   {
-    title: "Oh, Now I See What You Want: Learning Agent Models with Internal States from Observations",
-    link: "https://aamas.csc.liv.ac.uk/Proceedings/aamas2024/pdfs/p1310.pdf",
-    description: "Understanding the intent of other agents is key to collaboration but is difficult when their internal goals are hidden. In this research, we propose a method to learn a complete model of another agent, including its unobservable internal states, by only watching its actions. Our neurosymbolic approach infers the agent's decision-making logic, enabling better prediction of its behavior and more effective cooperation.",
+    id: "oh-now-i-see-2024",
+    title:
+      "Oh, Now I See What You Want: Learning Agent Models with Internal States from Observations",
+    authors: "Panagiotis Lymperopoulos, Matthias Scheutz",
+    venue:
+      "23rd International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2024)",
+    venueShort: "AAMAS '24",
+    year: 2024,
     category: "Neurosymbolic AI",
-    date: "2024",
-    image: "/publications/oh-now-i-see.png"
+    highlight: false,
+    url: "https://aamas.csc.liv.ac.uk/Proceedings/aamas2024/pdfs/p1310.pdf",
+    image: "/publications/oh-now-i-see.png",
+    abstract:
+      "Learns interpretable online models of other agents from action observations alone by clustering environmental states and actively hypothesizing latent internal states (desires, motivations, preferences) whenever behavioral discrepancies arise.",
+    bibtex: `@inproceedings{lymperopoulos2024ohnowisee,
+  title={Oh, Now I See What You Want: Learning Agent Models with Internal States from Observations},
+  author={Lymperopoulos, Panagiotis and Scheutz, Matthias},
+  booktitle={Proceedings of the 23rd International Conference on Autonomous Agents and Multiagent Systems (AAMAS)},
+  pages={1310--1318},
+  year={2024}
+}`,
   },
   {
-    title: "A neurosymbolic cognitive architecture framework for handling novelties in open worlds",
-    link: "https://www.sciencedirect.com/science/article/am/pii/S000437022400047X",
-    description: "To operate reliably in the real world, AI agents must manage unexpected events that contradict their knowledge. In this paper, we present a cognitive architecture that integrates symbolic reasoning with neural learning to explicitly manage such 'open-world' novelties. This framework allows an agent to successfully detect, explain, and adapt its behavior when faced with unforeseen circumstances.",
+    id: "neurosymbolic-cognitive-arch-2024",
+    title:
+      "A neurosymbolic cognitive architecture framework for handling novelties in open worlds",
+    authors:
+      "Shivam Goel*, Panagiotis Lymperopoulos*, Ravenna Thielstrom, Evan Krause, Patrick Feeney, Pierrick Lorang, Sarah Schneider, Yichen Wei, Eric Kildebeck, Stephen Goss, Michael C. Hughes, Liping Liu, Jivko Sinapov, Matthias Scheutz",
+    venue: "Artificial Intelligence (AIJ)",
+    venueShort: "AIJ '24",
+    year: 2024,
     category: "Neurosymbolic AI",
-    date: "2024",
-    image: "/publications/nesy-cogn.png"
+    highlight: false,
+    url: "https://www.sciencedirect.com/science/article/am/pii/S000437022400047X",
+    image: "/publications/nesy-cogn.png",
+    abstract:
+      "Unifies symbolic planning, counterfactual reasoning, reinforcement learning, and neural perception in a cognitive architecture capable of detecting, explaining, and adapting to unforeseen open-world environmental novelties.",
+    bibtex: `@article{goel2024neurosymbolic,
+  title={A neurosymbolic cognitive architecture framework for handling novelties in open worlds},
+  author={Goel, Shivam and Lymperopoulos, Panagiotis and Thielstrom, Ravenna and others},
+  journal={Artificial Intelligence},
+  pages={104111},
+  year={2024}
+}`,
   },
   {
-    title: "NovelGym: A Flexible Ecosystem for Hybrid Planning and Learning Agents Designed for Open Worlds",
-    link: "https://arxiv.org/pdf/2401.03546",
-    description: "The development of AI agents that can handle unexpected events is limited by a lack of suitable testing environments. In this paper, we introduce NovelGym, an open-source platform designed for building and evaluating agents that combine symbolic planning and machine learning. The ecosystem provides a suite of tools for systematically injecting novelties to test an agent's ability to adapt to new situations.",
+    id: "novelgym-2024",
+    title:
+      "NovelGym: A Flexible Ecosystem for Hybrid Planning and Learning Agents Designed for Open Worlds",
+    authors:
+      "Shivam Goel, Yichen Wei, Panagiotis Lymperopoulos, Klara Chura, Matthias Scheutz, Jivko Sinapov",
+    venue: "arXiv:2401.03546",
+    venueShort: "arXiv '24",
+    year: 2024,
     category: "Neurosymbolic AI",
-    date: "2024",
-    image: "/publications/novelgym.png"
+    highlight: false,
+    url: "https://arxiv.org/pdf/2401.03546",
+    image: "/publications/novelgym.png",
+    abstract:
+      "Presents a modular gridworld ecosystem supporting systematic novelty injection (layout, recipes, dynamics, entities) and architecture-agnostic metrics to benchmark planning, RL, and hybrid neurosymbolic agents.",
+    bibtex: `@article{goel2024novelgym,
+  title={NovelGym: A Flexible Ecosystem for Hybrid Planning and Learning Agents Designed for Open Worlds},
+  author={Goel, Shivam and Wei, Yichen and Lymperopoulos, Panagiotis and Chura, Klara and Scheutz, Matthias and Sinapov, Jivko},
+  journal={arXiv preprint arXiv:2401.03546},
+  year={2024}
+}`,
   },
   {
+    id: "grape-must-2024",
     title: "Graph Pruning for Enumeration of Minimal Unsatisfiable Subsets",
-    link: "https://proceedings.mlr.press/v238/lymperopoulos24a/lymperopoulos24a.pdf",
-    description: "Identifying all Minimal Unsatisfiable Subsets (MUSes) is a core problem in formal verification and AI, but existing methods are often too slow. In this work, we present a novel graph-based algorithm that significantly speeds up the process of finding all MUSes. By intelligently pruning the search space, our method efficiently solves complex logical problems and outperforms previous state-of-the-art approaches.",
-    category: "Machine learning and NLP",
-    date: "2024",
-    image: "/publications/grape-must.png"
+    authors: "Panagiotis Lymperopoulos, Liping Liu",
+    venue: "AISTATS 2024 (PMLR v238)",
+    venueShort: "AISTATS '24",
+    year: 2024,
+    category: "ML & Agents",
+    highlight: false,
+    url: "https://proceedings.mlr.press/v238/lymperopoulos24a/lymperopoulos24a.pdf",
+    image: "/publications/grape-must.png",
+    abstract:
+      "Introduces GRAPE-MUST, an unsupervised Graph Neural Network pruning algorithm for CNF boolean formulas that preserves unsatisfiability while shrinking search spaces, achieving over two orders of magnitude speedups on hard MUS enumeration.",
+    bibtex: `@inproceedings{lymperopoulos2024grapemust,
+  title={Graph Pruning for Enumeration of Minimal Unsatisfiable Subsets},
+  author={Lymperopoulos, Panagiotis and Liu, Liping},
+  booktitle={Proceedings of the 27th International Conference on Artificial Intelligence and Statistics (AISTATS)},
+  series={PMLR},
+  volume={238},
+  pages={2647--2655},
+  year={2024}
+}`,
   },
   {
-    title: "Exploiting Variable Correlation with Masked Modeling for Anomaly Detection in Time Series",
-    link: "https://openreview.net/pdf?id=TCJuzs585W",
-    description: "Pinpointing anomalies in complex multivariate time series data is a significant challenge for system monitoring. In this paper, we introduce a novel detection method inspired by masked language models like BERT. By learning the intricate correlations between different data streams, our model can accurately identify deviations from normal behavior and attribute the anomaly to the specific sensors responsible.",
-    category: "Machine learning and NLP",
-    date: "2022",
-    image: "/publications/anom-detect.png"
-  },
-  {
+    id: "novelcraft-2023",
     title: "NovelCraft: A Dataset for Novelty Detection and Discovery in Open Worlds",
-    link: "https://arxiv.org/pdf/2206.11736",
-    description: "Research into AI agents that can handle the unexpected is hampered by a lack of good benchmarks. In this paper, we introduce NovelCraft, a large-scale dataset built in the Minecraft environment for studying novelty detection. It provides a controlled setting where a wide variety of novel events can be introduced, enabling rigorous and reproducible evaluation of an agent's ability to adapt.",
-    category: "Machine learning and NLP",
-    date: "2022",
-    image: "/publications/novelcraft.png"
+    authors:
+      "Patrick Feeney*, Sarah Schneider*, Panagiotis Lymperopoulos, Liping Liu, Matthias Scheutz, Michael C. Hughes",
+    venue: "Transactions on Machine Learning Research (TMLR)",
+    venueShort: "TMLR '23",
+    year: 2023,
+    category: "ML & Agents",
+    highlight: false,
+    url: "https://arxiv.org/pdf/2206.11736",
+    image: "/publications/novelcraft.png",
+    abstract:
+      "A multimodal episodic dataset of egocentric imagery and symbolic states recorded in Minecraft to evaluate visual/multimodal novelty detection and generalized category discovery under realistic class imbalance.",
+    bibtex: `@article{feeney2023novelcraft,
+  title={NovelCraft: A Dataset for Novelty Detection and Discovery in Open Worlds},
+  author={Feeney, Patrick and Schneider, Sarah and Lymperopoulos, Panagiotis and Liu, Liping and Scheutz, Matthias and Hughes, Michael C.},
+  journal={Transactions on Machine Learning Research},
+  year={2023}
+}`,
   },
   {
-    title: "Deep-learning-based image restoration of depth-resolved, label-free, two-photon images for the quantitative morphological and functional characterization of human cervical tissues",
-    link: "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/11647/2578650/Deep-learning-based-image-restoration-of-depth-resolved-label-free/10.1117/12.2578650.short",
-    description: "Obtaining clear images of deep biological tissue is challenging and often limits diagnostic accuracy. In this research, we develop a deep learning model to restore the quality of degraded two-photon microscopy images of human cervical tissue. Our proposed method significantly enhances image clarity, which in turn allows for more precise and reliable quantitative analysis for clinical assessment.",
+    id: "masked-anomaly-detection-2022",
+    title:
+      "Exploiting Variable Correlation with Masked Modeling for Anomaly Detection in Time Series",
+    authors: "Panagiotis Lymperopoulos, Yukun Li, Liping Liu",
+    venue: "NeurIPS 2022 Workshop on Robustness in Sequence Modeling",
+    venueShort: "NeurIPS W '22",
+    year: 2022,
+    category: "ML & Agents",
+    highlight: false,
+    url: "https://openreview.net/pdf?id=TCJuzs585W",
+    image: "/publications/anom-detect.png",
+    abstract:
+      "Extends BERT-style masked modeling to multivariate time series, capturing both temporal structure and intra-timestep cross-variable correlations to accurately detect and localize anomalies.",
+    bibtex: `@inproceedings{lymperopoulos2022masked,
+  title={Exploiting Variable Correlation with Masked Modeling for Anomaly Detection in Time Series},
+  author={Lymperopoulos, Panagiotis and Li, Yukun and Liu, Liping},
+  booktitle={NeurIPS Workshop on Robustness in Sequence Modeling},
+  year={2022}
+}`,
+  },
+  {
+    id: "branching-networks-2021",
+    title:
+      "Branching principles of animal and plant networks identified by combining extensive data, machine learning and modelling",
+    authors:
+      "Alexander B. Brummer, Panagiotis Lymperopoulos, Jocelyn Shen, Elif Tekin, Lisa P. Bentley, Vanessa Buzzard, Andrew Gray, Imma Oliveras, Brian J. Enquist, Van M. Savage",
+    venue: "Journal of the Royal Society Interface",
+    venueShort: "J. R. Soc. '21",
+    year: 2021,
     category: "ML for Science",
-    date: "2021",
-    image: "/publications/denoising.png"
+    highlight: false,
+    url: "https://royalsocietypublishing.org/doi/pdf/10.1098/rsif.2020.0624?download=true",
+    image: "/publications/scaling.png",
+    abstract:
+      "Combines machine learning and biophysical scaling theory across extensive vascular and plant branching datasets to identify universal structural principles and generative network models.",
+    bibtex: `@article{brummer2021branching,
+  title={Branching principles of animal and plant networks identified by combining extensive data, machine learning and modelling},
+  author={Brummer, Alexander B. and Lymperopoulos, Panagiotis and Shen, Jocelyn and others},
+  journal={Journal of the Royal Society Interface},
+  volume={18},
+  number={174},
+  pages={20200624},
+  year={2021}
+}`,
   },
   {
-    title: "Integrating Planning, Execution and Monitoring in the presence of Open World Novelties: Case Study of an Open World Monopoly Solver",
-    link: "https://arxiv.org/pdf/2107.04303.pdf",
-    description: "Creating AI agents that can function in dynamic 'open worlds' where rules can change unexpectedly is a major challenge. In this paper, we present a cognitive architecture that tightly integrates planning with execution monitoring to detect and react to novelties. We demonstrate the system's effectiveness with an AI that can play Monopoly and successfully adapt its strategy when the rules are unpredictably altered mid-game.",
+    id: "open-world-monopoly-2021",
+    title:
+      "Integrating Planning, Execution and Monitoring in the presence of Open World Novelties: Case Study of an Open World Monopoly Solver",
+    authors:
+      "Sriram Gopalakrishnan*, Utkarsh Soni*, Tung Thai, Panagiotis Lymperopoulos, Matthias Scheutz, Subbarao Kambhampati",
+    venue: "CoRR / arXiv:2107.04303",
+    venueShort: "arXiv '21",
+    year: 2021,
     category: "Neurosymbolic AI",
-    date: "2021",
-    image: "/publications/monopoly.png"
+    highlight: false,
+    url: "https://arxiv.org/pdf/2107.04303.pdf",
+    image: "/publications/monopoly.png",
+    abstract:
+      "Demonstrates an online adaptive policy and execution-monitoring architecture in adversarial Monopoly, dynamically detecting and adjusting to mid-game rule novelties under the DARPA SAIL-ON evaluation.",
+    bibtex: `@article{gopalakrishnan2021monopoly,
+  title={Integrating Planning, Execution and Monitoring in the presence of Open World Novelties: Case Study of an Open World Monopoly Solver},
+  author={Gopalakrishnan, Sriram and Soni, Utkarsh and Thai, Tung and Lymperopoulos, Panagiotis and Scheutz, Matthias and Kambhampati, Subbarao},
+  journal={arXiv preprint arXiv:2107.04303},
+  year={2021}
+}`,
   },
   {
-    title: "Forecasting COVID-19 Counts At A Single Hospital: A Hierarchical Bayesian Approach",
-    link: "https://arxiv.org/pdf/2104.09327",
-    description: "Hospitals require accurate, localized forecasts of COVID-19 cases to manage resources, but creating such predictions is difficult. In this work, we address this problem by developing a hierarchical Bayesian model tailored for single-hospital forecasting. Our model effectively predicts patient admissions, ICU counts, and other key metrics while also providing crucial uncertainty estimates to inform decision-making.",
+    id: "covid-hospital-forecast-2021",
+    title:
+      "Forecasting COVID-19 Counts At A Single Hospital: A Hierarchical Bayesian Approach",
+    authors:
+      "Alexandra Hope Lee, Panagiotis Lymperopoulos, Joshua T. Cohen, John B. Wong, Michael C. Hughes",
+    venue: "ICLR 2021 Workshop on ML for Preventing and Combating Pandemics",
+    venueShort: "ICLR W '21",
+    year: 2021,
     category: "ML for Science",
-    date: "2021",
-    image: "/publications/hospital-forecast.png"
+    highlight: false,
+    url: "https://arxiv.org/pdf/2104.09327",
+    image: "/publications/hospital-forecast.png",
+    abstract:
+      "Develops hierarchical Bayesian generalized-Poisson state-space models sharing regional statistical strength to deliver calibrated daily hospital admission and ICU count forecasts.",
+    bibtex: `@inproceedings{lee2021forecasting,
+  title={Forecasting COVID-19 Counts At A Single Hospital: A Hierarchical Bayesian Approach},
+  author={Lee, Alexandra Hope and Lymperopoulos, Panagiotis and Cohen, Joshua T. and Wong, John B. and Hughes, Michael C.},
+  booktitle={ICLR Workshop on Machine Learning for Preventing and Combating Pandemics},
+  year={2021}
+}`,
   },
   {
-    title: "Branching principles of animal and plant networks identified by combining extensive data, machine learning and modelling",
-    link: "https://royalsocietypublishing.org/doi/pdf/10.1098/rsif.2020.0624?download=true",
-    description: "Biological transport networks, from leaf veins to blood vessels, are essential for life, but a unified theory explaining their branching patterns has been elusive. In this study, we analyze a massive dataset of branching structures from across the tree of life using machine learning. We identify the key statistical features that govern these patterns and develop a generative model that can replicate the diverse network designs found in nature.",
+    id: "cervical-img-restoration-2021",
+    title:
+      "Deep-learning-based image restoration of depth-resolved, label-free, two-photon images for the quantitative morphological and functional characterization of human cervical tissues",
+    authors:
+      "C. M. Polleys, Panagiotis Lymperopoulos, H.-T. Thieu, E. Genega, Liping Liu, I. Georgakoudi",
+    venue: "SPIE BIOS · Biomolecules, Cells, and Tissues XIX",
+    venueShort: "SPIE '21",
+    year: 2021,
     category: "ML for Science",
-    date: "2021",
-    image: "/publications/scaling.png"
+    highlight: false,
+    url: "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/11647/2578650/Deep-learning-based-image-restoration-of-depth-resolved-label-free/10.1117/12.2578650.short",
+    image: "/publications/denoising.png",
+    abstract:
+      "Trains a deep convolutional autoencoder to denoise low-SNR single-frame two-photon microscopy imagery, enabling quantitative morphological and metabolic NADH/FAD analysis of cervical tissue.",
+    bibtex: `@inproceedings{polleys2021restoration,
+  title={Deep-learning-based image restoration of depth-resolved, label-free, two-photon images for the quantitative morphological and functional characterization of human cervical tissues},
+  author={Polleys, C. M. and Lymperopoulos, Panagiotis and Thieu, H.-T. and Genega, E. and Liu, Liping and Georgakoudi, I.},
+  booktitle={SPIE BIOS},
+  volume={11647},
+  year={2021}
+}`,
   },
   {
-    title: "Concept wikification for covid-19",
-    link: "https://aclanthology.org/2020.nlpcovid19-2.29.pdf",
-    description: "The explosion of COVID-19 research has made it hard for scientists to keep up with and synthesize information. To address this information overload, we developed a system to automatically link key terms in scientific articles to a unified knowledge base. This 'wikification' process, which uses a hybrid of dictionary and BERT-based methods, helps standardize terminology and improves the discovery of relevant documents.",
-    category: "Machine learning and NLP",
-    date: "2020",
-    image: "/publications/wikification.png"
+    id: "covid-wikification-2020",
+    title: "Concept wikification for COVID-19",
+    authors: "Panagiotis Lymperopoulos, Haoling Qiu, Bonan Min",
+    venue: "EMNLP 2020 Workshop on NLP for COVID-19 (Part 2)",
+    venueShort: "EMNLP W '20",
+    year: 2020,
+    category: "ML & Agents",
+    highlight: false,
+    url: "https://aclanthology.org/2020.nlpcovid19-2.29.pdf",
+    image: "/publications/wikification.png",
+    abstract:
+      "Curates a 108k-sentence COVID-19 concept linking dataset from Wikipedia and builds a hybrid majority-class and BioBERT/SciBERT neural wikifier to standardize biomedical terminology.",
+    bibtex: `@inproceedings{lymperopoulos2020wikification,
+  title={Concept wikification for COVID-19},
+  author={Lymperopoulos, Panagiotis and Qiu, Haoling and Min, Bonan},
+  booktitle={Proceedings of the 1st Workshop on NLP for COVID-19 (Part 2) at EMNLP},
+  year={2020}
+}`,
   },
-
-
 ];
 
-
+export const demoPrompts: string[] = [
+  "What do you work on at Google?",
+  "How does CASSANDRA learn stochastic world models?",
+  "Compare Act-to-Ground and Efficient Generative Proxies",
+];

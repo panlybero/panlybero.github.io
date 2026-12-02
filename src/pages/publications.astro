@@ -1,16 +1,20 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import GlassHeader from "@/components/GlassHeader";
+import MonographHeader from "@/components/MonographHeader";
 import PublicationsSection from "@/components/PublicationsSection";
 import Footer from "@/components/Footer";
-import ChatBubble from "@/components/ChatBubble";
+import ResearchAssistant from "@/components/ResearchAssistant";
 ---
 
-<Layout title="Publications - Panagiotis Lymperopoulos" description="Research publications and academic contributions">
-  <GlassHeader client:only="react" />
-  <main class="min-h-screen">
-    <PublicationsSection client:only="react" />
+<Layout
+  title="Publications — Panagiotis Lymperopoulos"
+  description="Research publications and bibliography of Panagiotis Lymperopoulos."
+>
+  <MonographHeader client:load currentPage="publications" />
+  <main id="top" class="container">
+    <PublicationsSection client:load defaultCategory="All" standalone />
+    <div class="double-rule" aria-hidden="true"></div>
+    <Footer />
   </main>
-  <Footer client:only="react" />
-  <ChatBubble client:only="react" />
+  <ResearchAssistant client:load alwaysShowPill />
 </Layout>
