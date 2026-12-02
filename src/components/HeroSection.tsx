@@ -39,11 +39,14 @@ const HeroSection: React.FC = () => {
           <h1 id="heroName">{profile.name}</h1>
           <p className="hero-subtitle">{profile.role}</p>
           <p className="hero-lead">
-            I study how machine learning agents{" "}
-            <em>evaluate, improve, and adapt over time</em>. At Google in New
-            York City, I work on agent evaluation, self-improvement, and
-            continual learning. My doctoral work at Tufts University investigated
-            neurosymbolic learning and structured generative modeling.
+            I am a Software Engineer and AI Researcher at Google in New York
+            City, working on <em>agent evals</em> and{" "}
+            <em>continual learning for agents</em>. I received my PhD in
+            Computer Science from Tufts University, where my research focused on
+            neurosymbolic AI, symbol grounding, and open-world planning. Across
+            earlier industry and academic projects, I have also worked on world
+            models for planning agents, uncertainty quantification for
+            tool-using LLMs, and graph-based machine learning.
           </p>
 
           <div className="hero-links">
