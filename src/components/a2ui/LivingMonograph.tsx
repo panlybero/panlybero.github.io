@@ -276,26 +276,48 @@ const LivingMonograph: React.FC<LivingMonographProps> = ({ children }) => {
     return out;
   }, []);
 
-  // Submit conversation transcript non-blockingly when visitor hides/leaves the page
-  const latestTranscriptRef = useRef({ buildChatHistory });
-  latestTranscriptRef.current = { buildChatHistory };
+  // Submit conversation transcript non-blockingly when visitor hides/leaves the page,
+  // clears the chat, or stays idle for 90s after a completed turn.
+  const submitCurrentTranscript = useCallback(() => {
+    const history = buildChatHistory();
+    if (history.some((m) => m.role === "user")) {
+      chatApiService.submitTranscript(sessionIdRef.current, history);
+    }
+  }, [buildChatHistory]);
+
+  const latestTranscriptRef = useRef({ submitCurrentTranscript });
+  latestTranscriptRef.current = { submitCurrentTranscript };
+
   useEffect(() => {
-    const submitIfNeeded = () => {
-      const history = latestTranscriptRef.current.buildChatHistory();
-      if (history.some((m) => m.role === "user")) {
-        chatApiService.submitTranscript(sessionIdRef.current, history);
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        latestTranscriptRef.current.submitCurrentTranscript();
       }
     };
-    const onVisibility = () => {
-      if (document.visibilityState === "hidden") submitIfNeeded();
+    const onPageHide = () => {
+      latestTranscriptRef.current.submitCurrentTranscript();
     };
     document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("pagehide", submitIfNeeded);
+    window.addEventListener("pagehide", onPageHide);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("pagehide", submitIfNeeded);
+      window.removeEventListener("pagehide", onPageHide);
     };
   }, []);
+
+  // Idle flush: if a visitor finishes chatting and leaves the tab open (or kills mobile browser
+  // without firing pagehide), submit the transcript cleanly after 90s of inactivity.
+  useEffect(() => {
+    if (isStreaming) return;
+    const hasCompletedUserTurn = thread.some((m) => m.role === "user") &&
+      thread.some((m) => m.role === "assistant" && !m.isStreaming);
+    if (!hasCompletedUserTurn) return;
+
+    const timer = window.setTimeout(() => {
+      latestTranscriptRef.current.submitCurrentTranscript();
+    }, 90 * 1000);
+    return () => window.clearTimeout(timer);
+  }, [thread, isStreaming]);
 
   const focusPageSmoothly = useCallback((surfaceId: string) => {
     setActiveSurfaceId(surfaceId);
@@ -619,6 +641,7 @@ const LivingMonograph: React.FC<LivingMonographProps> = ({ children }) => {
   };
 
   const handleClearChat = () => {
+    submitCurrentTranscript();
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
     setThread([]);
@@ -631,6 +654,7 @@ const LivingMonograph: React.FC<LivingMonographProps> = ({ children }) => {
   };
 
   const handleClearAll = () => {
+    submitCurrentTranscript();
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
     for (const p of pages) {
