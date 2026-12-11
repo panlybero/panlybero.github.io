@@ -1,21 +1,7 @@
-import React, { useState } from "react";
-import { profile, demoPrompts } from "../lib/data";
-import { openResearchAssistant, warmUpResearchAssistant } from "../lib/assistantEvents";
+import React from "react";
+import { profile } from "../lib/data";
 
 const HeroSection: React.FC = () => {
-  const [query, setQuery] = useState("");
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const trimmed = query.trim();
-    if (!trimmed) {
-      openResearchAssistant();
-      return;
-    }
-    setQuery("");
-    openResearchAssistant(trimmed);
-  };
-
   return (
     <section className="hero">
       <div className="hero-grid">
@@ -65,37 +51,6 @@ const HeroSection: React.FC = () => {
             >
               Curriculum Vitae (PDF)
             </a>
-          </div>
-
-          <div className="inquiry-wrap" id="inlineInquiry">
-            <form className="inquiry-form" onSubmit={handleSubmit}>
-              <input
-                type="text"
-                id="inlineInquiryInput"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onFocus={() => warmUpResearchAssistant()}
-                placeholder="Ask the Research Assistant about papers, methods, or background..."
-                autoComplete="off"
-              />
-              <button type="submit" className="inquiry-submit">
-                Ask Research Assistant
-              </button>
-            </form>
-
-            <div className="inquiry-examples">
-              <span className="inquiry-examples-label">Suggested</span>
-              {demoPrompts.map((promptText) => (
-                <button
-                  key={promptText}
-                  type="button"
-                  className="example-link"
-                  onClick={() => openResearchAssistant(promptText)}
-                >
-                  {promptText}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
       </div>
