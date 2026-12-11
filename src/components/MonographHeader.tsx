@@ -20,7 +20,16 @@ const MonographHeader: React.FC<MonographHeaderProps> = ({ currentPage = "home" 
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <a href={isHome ? "#top" : "/"} className="brand">
+        <a
+          href={isHome ? "#top" : "/"}
+          className="brand"
+          onClick={(e) => {
+            if (isHome) {
+              e.preventDefault();
+              window.dispatchEvent(new CustomEvent("go-home-view"));
+            }
+          }}
+        >
           <span className="monogram" aria-hidden="true">
             &#960;<sup>&#955;</sup>
           </span>
@@ -29,22 +38,47 @@ const MonographHeader: React.FC<MonographHeaderProps> = ({ currentPage = "home" 
 
         <div className="header-right">
           <nav className="nav-links" aria-label="Primary navigation">
-            {NAV_ITEMS.map((item) => {
-              const isActive = !isHome && item.id === "publications";
-              return (
-                <a
-                  key={item.id}
-                  href={isHome ? item.homeHref : item.pageHref}
-                  className={isActive ? "active" : undefined}
-                  aria-current={isActive ? "page" : undefined}
-                >
-                  {item.label}
+            {isHome ? (
+              <>
+                <a href="/publications">Publications</a>
+                <a href={profile.cvUrl} target="_blank" rel="noopener noreferrer">
+                  CV
                 </a>
-              );
-            })}
+                <button
+                  type="button"
+                  className="nav-classic-btn"
+                  onClick={() => window.dispatchEvent(new CustomEvent("toggle-classic-view"))}
+                >
+                  Classic View
+                </button>
+              </>
+            ) : (
+              NAV_ITEMS.map((item) => {
+                const isActive = !isHome && item.id === "publications";
+                return (
+                  <a
+                    key={item.id}
+                    href={item.pageHref}
+                    className={isActive ? "active" : undefined}
+                    aria-current={isActive ? "page" : undefined}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })
+            )}
           </nav>
 
           <div className="header-actions">
+            {isHome ? (
+              <button
+                type="button"
+                className="mobile-classic-btn"
+                onClick={() => window.dispatchEvent(new CustomEvent("toggle-classic-view"))}
+              >
+                Classic
+              </button>
+            ) : null}
             <button
               type="button"
               className="icon-btn"
@@ -84,15 +118,17 @@ const MonographHeader: React.FC<MonographHeaderProps> = ({ currentPage = "home" 
               </svg>
             </button>
 
-            <button
-              type="button"
-              className="assistant-trigger"
-              id="headerAssistantBtn"
-              onClick={() => openResearchAssistant()}
-            >
-              <span>Research Assistant</span>
-              <span className="kbd-hint">&#8984;K</span>
-            </button>
+            {!isHome ? (
+              <button
+                type="button"
+                className="assistant-trigger"
+                id="headerAssistantBtn"
+                onClick={() => openResearchAssistant()}
+              >
+                <span>Research Assistant</span>
+                <span className="kbd-hint">&#8984;K</span>
+              </button>
+            ) : null}
           </div>
         </div>
       </div>

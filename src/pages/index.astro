@@ -1,6 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import MonographHeader from "@/components/MonographHeader";
+import LivingMonograph from "@/components/a2ui/LivingMonograph";
 import HeroSection from "@/components/HeroSection";
 import ResearchFocusSection from "@/components/ResearchFocusSection";
 import PublicationsSection from "@/components/PublicationsSection";
@@ -8,25 +9,25 @@ import ExperienceSection from "@/components/ExperienceSection";
 import EducationSection from "@/components/EducationSection";
 import TeachingSection from "@/components/TeachingSection";
 import Footer from "@/components/Footer";
-import ResearchAssistant from "@/components/ResearchAssistant";
 ---
 
 <Layout>
   <MonographHeader client:load currentPage="home" />
   <main id="top" class="container">
-    <HeroSection client:load />
-    <div class="double-rule" aria-hidden="true"></div>
-    <ResearchFocusSection />
-    <div class="double-rule" aria-hidden="true"></div>
-    <PublicationsSection client:load defaultCategory="Selected" />
-    <div class="double-rule" aria-hidden="true"></div>
-    <ExperienceSection />
-    <div class="double-rule" aria-hidden="true"></div>
-    <EducationSection />
-    <div class="double-rule" aria-hidden="true"></div>
-    <TeachingSection />
+    <LivingMonograph client:load>
+      <HeroSection client:load />
+      <div class="double-rule" aria-hidden="true"></div>
+      <ResearchFocusSection />
+      <div class="double-rule" aria-hidden="true"></div>
+      <PublicationsSection client:load defaultCategory="Selected" />
+      <div class="double-rule" aria-hidden="true"></div>
+      <ExperienceSection />
+      <div class="double-rule" aria-hidden="true"></div>
+      <EducationSection />
+      <div class="double-rule" aria-hidden="true"></div>
+      <TeachingSection />
+    </LivingMonograph>
     <div class="double-rule" aria-hidden="true"></div>
     <Footer />
   </main>
-  <ResearchAssistant client:load />
 </Layout>

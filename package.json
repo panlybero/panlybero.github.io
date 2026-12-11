@@ -16,6 +16,8 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@a2ui/react": "^0.17.0",
+    "@a2ui/web_core": "^0.17.0",
     "@astrojs/react": "^4.2.1",
     "@radix-ui/react-slot": "^1.1.2",
     "@tailwindcss/vite": "^4.0.14",
@@ -35,7 +37,8 @@
     "remark-math": "^6.0.0",
     "tailwind-merge": "^3.0.2",
     "tailwindcss": "^4.0.14",
-    "tw-animate-css": "^1.2.4"
+    "tw-animate-css": "^1.2.4",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/katex": "^0.16.7"

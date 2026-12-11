@@ -1,0 +1,935 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "protocolVersion": "1.0",
+  "catalogId": "https://plympe.com/a2ui/catalogs/monograph/v1/catalog.json",
+  "instructions": "You are composing interactive research pages for Panagiotis Lymperopoulos's personal website.\n\nComposition guidelines:\n- Always put a single root `Column` at the top level.\n- Start with a `SectionHeader` giving a clear editorial title and short kicker.\n- Mix components thoughtfully so each page feels clean, visual, and easy to scan rather than a wall of chat text:\n  - Use `EditorialProse` for crisp synthesis, intuition, and KaTeX math (with optional short `marginalia`).\n  - Use `MetricStrip` when highlighting 2-4 strong quantitative results or key facts.\n  - Use `PaperCard` or `PaperCollection` with exact canonical `paperId`s whenever referencing specific papers.\n  - Use `FigurePlate` with exact `figureId`s returned by `get_paper_figures` or `search_figures` ONLY when the discussion is specifically about that paper (or the visitor explicitly asks for figures). Avoid showing paper figures in broad overview, bio, or career pages where there is not enough paper context.\n  - Use `ComparisonTable` when comparing 2+ papers, algorithms, or research themes.\n  - Use `Timeline` for career history, education, teaching, or research arc questions.\n  - End EVERY page with a `FollowUpBar` offering 3-4 genuinely insightful, specific next questions.\n- NEVER invent a `paperId` or `figureId`. Only use IDs present in the Publication Catalog or returned by tools.",
+  "components": {
+    "Column": {
+      "type": "object",
+      "description": "A layout component that arranges its children vertically. To create a grid layout, nest Rows within this Column.",
+      "properties": {
+        "component": {
+          "const": "Column"
+        },
+        "children": {
+          "$ref": "common_types.json#/$defs/ChildList",
+          "description": "Defines the children. Use an array of strings for a fixed set of children, or a template object to generate children from a data list. Children cannot be defined inline, they must be referred to by ID."
+        },
+        "justify": {
+          "type": "string",
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "spaceBetween",
+            "spaceAround",
+            "spaceEvenly",
+            "stretch"
+          ],
+          "description": "Defines the arrangement of children along the main axis (vertically). Use 'spaceBetween' to push items to the edges (e.g. header at top, footer at bottom), or 'start'/'end'/'center' to pack them together.",
+          "default": "start"
+        },
+        "align": {
+          "type": "string",
+          "enum": [
+            "center",
+            "end",
+            "start",
+            "stretch"
+          ],
+          "description": "Defines the alignment of children along the cross axis (horizontally). This is similar to the CSS 'align-items' property.",
+          "default": "stretch"
+        },
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        }
+      },
+      "required": [
+        "component",
+        "children"
+      ]
+    },
+    "Row": {
+      "type": "object",
+      "description": "A layout component that arranges its children horizontally. To create a grid layout, nest Columns within this Row.",
+      "properties": {
+        "component": {
+          "const": "Row"
+        },
+        "children": {
+          "$ref": "common_types.json#/$defs/ChildList",
+          "description": "Defines the children. Use an array of strings for a fixed set of children, or a template object to generate children from a data list. Children cannot be defined inline, they must be referred to by ID."
+        },
+        "justify": {
+          "type": "string",
+          "enum": [
+            "center",
+            "end",
+            "spaceAround",
+            "spaceBetween",
+            "spaceEvenly",
+            "start",
+            "stretch"
+          ],
+          "description": "Defines the arrangement of children along the main axis (horizontally). Use 'spaceBetween' to push items to the edges, or 'start'/'end'/'center' to pack them together.",
+          "default": "start"
+        },
+        "align": {
+          "type": "string",
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "description": "Defines the alignment of children along the cross axis (vertically). This is similar to the CSS 'align-items' property, but uses camelCase values (e.g., 'start').",
+          "default": "stretch"
+        },
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        }
+      },
+      "required": [
+        "component",
+        "children"
+      ]
+    },
+    "Divider": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "Divider"
+        },
+        "axis": {
+          "type": "string",
+          "enum": [
+            "horizontal",
+            "vertical"
+          ],
+          "description": "The orientation of the divider.",
+          "default": "horizontal"
+        },
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        }
+      },
+      "required": [
+        "component"
+      ]
+    },
+    "Tabs": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "Tabs"
+        },
+        "tabs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "$ref": "common_types.json#/$defs/DynamicString",
+                "description": "The tab title."
+              },
+              "child": {
+                "$ref": "common_types.json#/$defs/Child",
+                "description": "The ID of the child component."
+              }
+            },
+            "required": [
+              "title",
+              "child"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "description": "An array of objects, where each object defines a tab with a title and a child component."
+        },
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        }
+      },
+      "required": [
+        "component",
+        "tabs"
+      ]
+    },
+    "Text": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "Text"
+        },
+        "text": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "The text content to display. While simple Markdown formatting is supported (i.e. without HTML, images, or links), utilizing dedicated UI components is generally preferred for a richer and more structured presentation."
+        },
+        "variant": {
+          "type": "string",
+          "enum": [
+            "caption",
+            "body"
+          ],
+          "description": "A hint for the base text style.",
+          "default": "body"
+        },
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        }
+      },
+      "required": [
+        "component",
+        "text"
+      ]
+    },
+    "Button": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/Checkable"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Button"
+            },
+            "child": {
+              "$ref": "common_types.json#/$defs/Child",
+              "description": "The ID of the child component. Use a 'Text' component for a labeled button. Only use an 'Icon' if the requirements explicitly ask for an icon-only button."
+            },
+            "variant": {
+              "type": "string",
+              "enum": [
+                "default",
+                "primary",
+                "borderless"
+              ],
+              "description": "A hint for the button style. If omitted, a default button style is used. 'primary' indicates this is the main call-to-action button. 'borderless' means the button has no visual border or background, making its child content appear like a clickable link.",
+              "default": "default"
+            },
+            "action": {
+              "$ref": "common_types.json#/$defs/Action"
+            },
+            "weight": {
+              "$ref": "#/$defs/Weight"
+            }
+          },
+          "required": [
+            "component",
+            "child",
+            "action"
+          ]
+        }
+      ]
+    },
+    "SectionHeader": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "SectionHeader"
+        },
+        "kicker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Short uppercase category kicker (e.g. 'NEUROSYMBOLIC AI · 2026')."
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Primary serif heading for the page or section."
+        },
+        "subtitle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Optional concise one-sentence framing lead below the title."
+        }
+      },
+      "required": [
+        "component",
+        "title"
+      ]
+    },
+    "EditorialProse": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "EditorialProse"
+        },
+        "markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Rich academic prose in Markdown with KaTeX math. Keep inline $...$ to short atomic symbols; put multi-term equations or fractions in display blocks ($$...$$)."
+        },
+        "marginalia": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Optional short 1-2 line side note rendered in the left margin."
+        }
+      },
+      "required": [
+        "component",
+        "markdown"
+      ]
+    },
+    "MetricStrip": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "MetricStrip"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Headline stat value (e.g. '8.8%', '100x', '16')."
+              },
+              "label": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Concise label describing the metric."
+              },
+              "note": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Optional context or paper reference."
+              }
+            },
+            "required": [
+              "value",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "description": "1 to 4 key quantitative takeaways displayed in a horizontal editorial strip."
+        }
+      },
+      "required": [
+        "component",
+        "items"
+      ]
+    },
+    "PaperCard": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "PaperCard"
+        },
+        "paperId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Canonical paper ID from the publication catalog (e.g. 'cassandra-2026', 'egp-2026', 'act-to-ground-2025'). Never invent an ID."
+        },
+        "highlightNote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Optional agent-written 1-2 sentence explanation of why this paper is relevant to the visitor's query."
+        },
+        "showAbstract": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Whether to expand the paper abstract by default."
+        },
+        "compact": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Use compact row styling when listing multiple papers."
+        }
+      },
+      "required": [
+        "component",
+        "paperId"
+      ]
+    },
+    "PaperCollection": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "PaperCollection"
+        },
+        "heading": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Optional section label above the publication list."
+        },
+        "paperIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common_types.json#/$defs/DynamicString",
+            "description": "Represents a string"
+          },
+          "minItems": 1,
+          "description": "Ordered list of canonical paper IDs from the publication catalog."
+        },
+        "compact": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Render compact bibliography entries (default true)."
+        }
+      },
+      "required": [
+        "component",
+        "paperIds"
+      ]
+    },
+    "FigurePlate": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "FigurePlate"
+        },
+        "figureId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Canonical figure ID returned by get_paper_figures or search_figures (e.g. 'cassandra-2026-fig-1'). Never invent an ID."
+        },
+        "commentary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Optional tailored explanation connecting this figure directly to the visitor's question."
+        },
+        "showOriginalCaption": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Whether to display the verbatim caption from the paper (default true)."
+        }
+      },
+      "required": [
+        "component",
+        "figureId"
+      ]
+    },
+    "ComparisonTable": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "ComparisonTable"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Optional table heading."
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "common_types.json#/$defs/DynamicString",
+            "description": "Represents a string"
+          },
+          "minItems": 2,
+          "description": "Column headers (e.g. ['Method', 'Supervision', 'Core Mechanism', 'Benchmarks'])."
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Represents a string"
+            }
+          },
+          "minItems": 1,
+          "description": "Matrix of cell strings (supports inline Markdown/KaTeX). Each row matches columns length."
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Optional editorial footnote below the table."
+        }
+      },
+      "required": [
+        "component",
+        "columns",
+        "rows"
+      ]
+    },
+    "Timeline": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "Timeline"
+        },
+        "heading": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Optional timeline section heading."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "period": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Date span (e.g. '2026 – Present', '2019 – 2026')."
+              },
+              "title": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Role, degree, or milestone title."
+              },
+              "subtitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Organization or institution name."
+              },
+              "location": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "City / location."
+              },
+              "summary": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Concise summary sentence."
+              },
+              "bullets": {
+                "type": "array",
+                "items": {
+                  "$ref": "common_types.json#/$defs/DynamicString",
+                  "description": "Represents a string"
+                },
+                "description": "Optional bullet highlights."
+              }
+            },
+            "required": [
+              "period",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "description": "Chronological items displayed in editorial timeline layout."
+        }
+      },
+      "required": [
+        "component",
+        "items"
+      ]
+    },
+    "FollowUpBar": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "FollowUpBar"
+        },
+        "promptLabel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Short label above chips (default 'Continue exploring')."
+        },
+        "suggestions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Concise clickable chip label (3-8 words)."
+              },
+              "query": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Full follow-up question sent to the agent when clicked."
+              }
+            },
+            "required": [
+              "label",
+              "query"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "description": "2 to 4 contextual next questions tailored to what the visitor just read."
+        }
+      },
+      "required": [
+        "component",
+        "suggestions"
+      ]
+    }
+  },
+  "functions": {
+    "formatString": {
+      "type": "object",
+      "description": "Performs string interpolation of data model values and other functions in the catalog functions list and returns the resulting string. The value string can contain interpolated expressions in the `${expression}` format. Supported expression types include: JSON Pointer paths to the data model (e.g., `${/absolute/path}` or `${relative/path}`), and renderer-side function calls (e.g., `${now()}`). Function arguments must be named (e.g., `${formatDate(value:${/currentDate}, format:'MM-dd')}`). To include a literal `${` sequence, escape it as `\\${`.",
+      "returnType": "string",
+      "properties": {
+        "@call": {
+          "const": "formatString"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "$ref": "common_types.json#/$defs/DynamicString"
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "@call",
+        "args"
+      ]
+    }
+  },
+  "$defs": {
+    "Weight": {
+      "type": "number",
+      "description": "The relative weight of this component within a Row or Column. This is similar to the CSS 'flex-grow' property. Note: this may ONLY be set when the component is a direct descendant of a Row or Column."
+    },
+    "anyComponent": {
+      "oneOf": [
+        {
+          "$ref": "#/components/Column"
+        },
+        {
+          "$ref": "#/components/Row"
+        },
+        {
+          "$ref": "#/components/Divider"
+        },
+        {
+          "$ref": "#/components/Tabs"
+        },
+        {
+          "$ref": "#/components/Text"
+        },
+        {
+          "$ref": "#/components/Button"
+        },
+        {
+          "$ref": "#/components/SectionHeader"
+        },
+        {
+          "$ref": "#/components/EditorialProse"
+        },
+        {
+          "$ref": "#/components/MetricStrip"
+        },
+        {
+          "$ref": "#/components/PaperCard"
+        },
+        {
+          "$ref": "#/components/PaperCollection"
+        },
+        {
+          "$ref": "#/components/FigurePlate"
+        },
+        {
+          "$ref": "#/components/ComparisonTable"
+        },
+        {
+          "$ref": "#/components/Timeline"
+        },
+        {
+          "$ref": "#/components/FollowUpBar"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "component"
+      }
+    },
+    "anyFunction": {
+      "oneOf": [
+        {
+          "$ref": "#/functions/formatString"
+        }
+      ]
+    }
+  }
+}
