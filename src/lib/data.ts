@@ -113,10 +113,10 @@ export const experience: ExperienceItem[] = [
     position: "Software Engineer & AI Researcher",
     period: "2026 – Present",
     summary:
-      "Working on agent evaluations, self-improvement, and continual learning—centering on scalable high-signal evals and learning from large-scale agent execution traces.",
+      "Agent evaluations, self-improvement, and continual learning.",
     bullets: [
-      "Investigating what makes agent evaluations trustworthy and high-signal, and developing methods to create them at scale.",
-      "Leveraging the paper trail agents leave behind at large scale—trajectories, artifacts, and pull requests—to reduce failures and improve operational efficiency.",
+      "Designing trustworthy, high-signal agent evaluations and scaling how they are created.",
+      "Using the paper trail agents leave behind at scale (trajectories, artifacts, pull requests) to reduce failure modes and improve operational efficiency.",
     ],
   },
   {
