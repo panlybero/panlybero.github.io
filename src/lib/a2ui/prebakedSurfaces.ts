@@ -73,7 +73,7 @@ export const STARTER_EXPLORATIONS: StarterExploration[] = [
           component: "EditorialProse",
           marginalia: "Current · Google NYC",
           markdown:
-            "At **Google in New York City**, Panagiotis focuses on **agent evaluations**, **self-improvement**, and **continual learning**—designing principled evaluation harnesses and learning loops that calibrate tool-use reliability and help AI agents improve from feedback across open-ended tasks.",
+            "At **Google in New York City**, Panagiotis's day-to-day work in **agent evaluations**, **self-improvement**, and **continual learning** centers on two main challenges: **(1)** understanding what makes an agent evaluation trustworthy and high-signal—and how to create them at scale—and **(2)** leveraging the paper trail agents leave behind at large scale (trajectories, artifacts, pull requests) so they fail less often and operate more efficiently.",
         },
         {
           id: "phd_prose",

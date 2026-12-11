@@ -84,12 +84,12 @@ export const pillars: ResearchPillar[] = [
     label: "Current · Google NYC",
     title: "Agent Evals, Self-Improvement & Continual Learning",
     description:
-      "Designing rigorous evaluation harnesses and learning mechanisms that help AI agents calibrate reliability, learn from feedback over time, and improve across open-ended tasks.",
+      "Day-to-day work centers on two core challenges: (1) understanding what makes an agent evaluation trustworthy and high-signal—and how to create them at scale—and (2) leveraging the paper trail agents leave behind at large scale (trajectories, artifacts, pull requests) so they fail less and operate more efficiently.",
     topics: [
       "Agent Evaluations",
       "Self-Improvement",
       "Continual Learning",
-      "Tool-Use Reliability",
+      "Trajectory Mining",
     ],
   },
   {
@@ -113,9 +113,10 @@ export const experience: ExperienceItem[] = [
     position: "Software Engineer & AI Researcher",
     period: "2026 – Present",
     summary:
-      "Working on agent evaluations, self-improvement, and continual learning.",
+      "Working on agent evaluations, self-improvement, and continual learning—centering on scalable high-signal evals and learning from large-scale agent execution traces.",
     bullets: [
-      "Developing agent evaluation methodologies and continual self-improvement workflows.",
+      "Investigating what makes agent evaluations trustworthy and high-signal, and developing methods to create them at scale.",
+      "Leveraging the paper trail agents leave behind at large scale—trajectories, artifacts, and pull requests—to reduce failures and improve operational efficiency.",
     ],
   },
   {
