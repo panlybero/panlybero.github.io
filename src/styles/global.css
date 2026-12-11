@@ -251,7 +251,7 @@ html.dark .theme-icon-moon {
 
 .hero-grid {
   display: grid;
-  grid-template-columns: var(--gutter) 1fr;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
   gap: var(--gap);
   align-items: start;
 }
@@ -460,7 +460,7 @@ html.dark .inquiry-submit {
 
 .section-row {
   display: grid;
-  grid-template-columns: var(--gutter) 1fr;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
   gap: var(--gap);
   align-items: start;
 }
@@ -1367,7 +1367,7 @@ html.dark .drawer-form button[type="submit"] {
 
   .hero-grid,
   .section-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
@@ -2364,6 +2364,106 @@ html.dark .a2ui-action-chip.primary {
   color: var(--ink-2);
 }
 
+/* Structured Editorial DiagramPlate */
+.a2ui-diagram-plate {
+  margin: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.a2ui-diagram-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.a2ui-diagram-zoom-btn {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-2);
+  background: var(--surface);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.a2ui-diagram-zoom-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.a2ui-diagram-canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 140px;
+  max-height: 540px;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 18px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+  cursor: zoom-in;
+  text-align: left;
+}
+
+html[data-theme="dark"] .a2ui-diagram-canvas,
+html.dark .a2ui-diagram-canvas {
+  background: #161412;
+}
+
+.a2ui-diagram-loading {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  text-align: center;
+  padding: 36px 0;
+}
+
+.a2ui-diagram-svg {
+  width: 100%;
+  line-height: 1.35;
+}
+
+.a2ui-diagram-svg svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.a2ui-diagram-caption-text {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.a2ui-lightbox-diagram {
+  overflow: auto;
+  padding: 24px;
+  background: var(--bg);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  max-height: 76vh;
+}
+
+html[data-theme="dark"] .a2ui-lightbox-diagram,
+html.dark .a2ui-lightbox-diagram {
+  background: #161412;
+}
+
+.a2ui-diagram-svg.zoomed svg {
+  max-width: 100%;
+  height: auto;
+}
+
 /* Comparison Table */
 .a2ui-table-scroll {
   overflow-x: auto;
@@ -2523,7 +2623,7 @@ html.dark .a2ui-action-chip.primary {
   .a2ui-prose-row.has-marginalia,
   .a2ui-paper-card,
   .a2ui-timeline-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
 
@@ -2993,7 +3093,7 @@ html.dark .lm-chat-send {
 
 @media (max-width: 1060px) {
   .lm-split-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .lm-chat-rail {
@@ -3041,12 +3141,77 @@ body {
   gap: 14px;
 }
 
+.lm-page-pane,
+.lm-chat-rail,
+.lm-chat-messages,
+.lm-chat-msg,
+.lm-chat-markdown,
+.a2ui-monograph-sheet,
+.a2ui-section-header,
+.a2ui-prose-row,
+.a2ui-prose-body,
+.a2ui-paper-card,
+.a2ui-paper-main,
+.a2ui-figure-plate,
+.a2ui-diagram-plate,
+.a2ui-table-block,
+.a2ui-timeline-row,
+.a2ui-timeline-body,
+.a2ui-metric-card,
+.a2ui-followup-bar {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.a2ui-title,
+.a2ui-subtitle,
+.a2ui-kicker,
+.a2ui-marginalia,
 .a2ui-md p,
 .a2ui-md li,
+.a2ui-md h1,
+.a2ui-md h2,
+.a2ui-md h3,
+.a2ui-md h4,
+.a2ui-md blockquote,
 .a2ui-paper-title,
+.a2ui-paper-authors,
+.a2ui-paper-highlight,
+.a2ui-paper-abstract,
 .a2ui-figure-original,
-.a2ui-table td {
+.a2ui-figure-commentary,
+.a2ui-diagram-caption-text,
+.a2ui-table th,
+.a2ui-table td,
+.a2ui-timeline-body,
+.a2ui-metric-value,
+.a2ui-metric-label,
+.a2ui-metric-note,
+.a2ui-followup-chip,
+.lm-chat-msg,
+.lm-chat-markdown p,
+.lm-chat-markdown li,
+.lm-chat-markdown h1,
+.lm-chat-markdown h2,
+.lm-chat-markdown h3,
+.lm-chat-markdown h4 {
   overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.a2ui-md code,
+.a2ui-md a,
+.lm-chat-markdown code,
+.lm-chat-markdown a {
+  overflow-wrap: anywhere;
+}
+
+.a2ui-md pre,
+.lm-chat-markdown pre,
+.a2ui-bibtex-box {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Keep inline KaTeX atomic so short expressions never split awkwardly mid-formula */
@@ -3060,6 +3225,23 @@ body {
 .katex * {
   overflow-wrap: normal;
   word-break: normal;
+}
+
+/* Prevent unusually long inline formulas from spilling past the right edge on narrow screens */
+:not(.katex-display) > .katex {
+  max-width: 100%;
+}
+
+@media (max-width: 720px) {
+  :not(.katex-display) > .katex {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    vertical-align: -0.18em;
+    padding: 2px 0;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 .lm-chat-markdown .katex {
@@ -3157,7 +3339,7 @@ body {
     top: 58px;
     z-index: 30;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 4px;
     padding: 4px;
     margin-bottom: 12px;
@@ -3172,6 +3354,7 @@ body {
     align-items: center;
     justify-content: center;
     gap: 6px;
+    min-width: 0;
     min-height: 38px;
     padding: 6px 10px;
     border-radius: 3px;
@@ -3179,7 +3362,15 @@ body {
     font-size: 13px;
     font-weight: 500;
     color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
     transition: background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .lm-mobile-seg > span:not(.lm-seg-badge) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .lm-mobile-seg.active {
@@ -3189,6 +3380,7 @@ body {
   }
 
   .lm-seg-badge {
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3417,13 +3609,33 @@ body {
   .a2ui-figure-topbar {
     flex-direction: column;
     align-items: flex-start;
-    gap: 3px;
+    gap: 4px;
     padding: 9px 12px;
+  }
+
+  .a2ui-diagram-topbar-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   .a2ui-figure-source {
     max-width: 100%;
     white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .a2ui-diagram-canvas {
+    padding: 14px 10px;
+    max-height: 460px;
+  }
+
+  .a2ui-lightbox {
+    padding: 12px;
+  }
+
+  .a2ui-lightbox-diagram {
+    padding: 14px 10px;
   }
 
   .a2ui-figure-mat {
@@ -3537,6 +3749,8 @@ html.dark .lm-resume-btn {
 }
 
 .lm-chat-clear-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 2px 7px;
   border: 1px solid var(--rule);
   border-radius: 2px;
@@ -3545,6 +3759,28 @@ html.dark .lm-resume-btn {
   font-size: 10px;
   color: var(--muted);
   transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+@media (max-width: 480px) {
+  .lm-chat-header-top {
+    gap: 6px;
+  }
+
+  .lm-chat-title-group {
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .lm-chat-title {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .lm-agent-dot.mini {
+    padding: 1px 6px;
+    font-size: 9.5px;
+    white-space: nowrap;
+  }
 }
 
 .lm-chat-clear-btn:hover {

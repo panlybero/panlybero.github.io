@@ -184,6 +184,116 @@ export const FollowUpBarApi = {
     .describe("Contextual follow-up question chips that keep the visitor exploring interactively."),
 };
 
+export const DiagramApi = {
+  name: "Diagram" as const,
+  schema: z
+    .object({
+      kind: z
+        .enum(["flow", "sequence", "state"])
+        .describe(
+          "Diagram type: 'flow' for system architectures, pipelines, or taxonomies; 'sequence' for agent/environment/tool interaction loops; 'state' for state machines or lifecycles.",
+        ),
+      title: CommonSchemas.DynamicString.optional().describe(
+        "Concise editorial title displayed above the diagram.",
+      ),
+      caption: CommonSchemas.DynamicString.optional().describe(
+        "Short 1-2 sentence explanatory caption below the diagram.",
+      ),
+      direction: z
+        .enum(["TD", "LR"])
+        .optional()
+        .describe("Flowchart layout direction ('TD' top-down default for crisp readability; 'LR' left-to-right for compact 3-5 node chains). Only used for kind='flow'."),
+      groups: z
+        .array(
+          z.object({
+            id: CommonSchemas.DynamicString.describe("Short unique group ID referenced by node.group."),
+            label: CommonSchemas.DynamicString.describe("Human-readable group heading."),
+          }),
+        )
+        .optional()
+        .describe("Optional visual sub-groups for kind='flow'."),
+      nodes: z
+        .array(
+          z.object({
+            id: CommonSchemas.DynamicString.describe("Short unique node ID (e.g. 'obs', 'planner')."),
+            label: CommonSchemas.DynamicString.describe("Short node title (2-5 words)."),
+            sublabel: CommonSchemas.DynamicString.optional().describe("Optional concise subtitle (e.g. 'LLM prior' or 'MCTS')."),
+            shape: z
+              .enum(["box", "rounded", "diamond", "stadium", "cylinder"])
+              .optional()
+              .describe("Node shape (default 'rounded'; use 'diamond' for decisions, 'cylinder' for memory/data, 'stadium' for inputs/outputs)."),
+            group: CommonSchemas.DynamicString.optional().describe("Optional group ID matching an entry in groups."),
+            emphasis: z
+              .enum(["default", "accent", "muted"])
+              .optional()
+              .describe("Visual weight: 'accent' for key novel modules, 'muted' for external/fixed inputs, 'default' otherwise."),
+          }),
+        )
+        .optional()
+        .describe("Nodes for kind='flow' (aim for 4-10 clean nodes, max 14)."),
+      edges: z
+        .array(
+          z.object({
+            from: CommonSchemas.DynamicString.describe("Source node ID."),
+            to: CommonSchemas.DynamicString.describe("Target node ID."),
+            label: CommonSchemas.DynamicString.optional().describe("Optional concise edge label (1-4 words)."),
+            style: z
+              .enum(["solid", "dashed"])
+              .optional()
+              .describe("Line style ('solid' for primary data/control flow, 'dashed' for feedback/optional links)."),
+          }),
+        )
+        .optional()
+        .describe("Directed edges between nodes for kind='flow'."),
+      actors: z
+        .array(
+          z.object({
+            id: CommonSchemas.DynamicString.describe("Short unique participant ID (e.g. 'agent', 'env')."),
+            label: CommonSchemas.DynamicString.describe("Display name (e.g. 'Neurosymbolic Agent')."),
+          }),
+        )
+        .optional()
+        .describe("Participants for kind='sequence' (aim for 2-5 actors)."),
+      steps: z
+        .array(
+          z.object({
+            from: CommonSchemas.DynamicString.describe("Sender actor ID."),
+            to: CommonSchemas.DynamicString.describe("Receiver actor ID."),
+            label: CommonSchemas.DynamicString.describe("Concise message or action description."),
+            style: z
+              .enum(["solid", "dashed"])
+              .optional()
+              .describe("'solid' for actions/calls, 'dashed' for observations/responses."),
+            note: CommonSchemas.DynamicString.optional().describe("Optional brief annotation shown alongside the step."),
+          }),
+        )
+        .optional()
+        .describe("Ordered interaction messages for kind='sequence' (aim for 3-10 steps)."),
+      states: z
+        .array(
+          z.object({
+            id: CommonSchemas.DynamicString.describe("Short unique state ID."),
+            label: CommonSchemas.DynamicString.describe("Readable state label."),
+          }),
+        )
+        .optional()
+        .describe("Named states for kind='state' (aim for 3-8 states)."),
+      transitions: z
+        .array(
+          z.object({
+            from: CommonSchemas.DynamicString.describe("Source state ID, or 'START' for the initial entry point."),
+            to: CommonSchemas.DynamicString.describe("Target state ID, or 'END' for a terminal state."),
+            label: CommonSchemas.DynamicString.optional().describe("Optional transition trigger or condition."),
+          }),
+        )
+        .optional()
+        .describe("Directed transitions for kind='state'."),
+    })
+    .describe(
+      "Structured conceptual diagram compiled deterministically into a themed SVG diagram (architecture flowcharts, interaction sequence loops, or state machines) with click-to-zoom lightbox.",
+    ),
+};
+
 export const MONOGRAPH_CUSTOM_COMPONENT_APIS = [
   SectionHeaderApi,
   EditorialProseApi,
@@ -191,6 +301,7 @@ export const MONOGRAPH_CUSTOM_COMPONENT_APIS = [
   PaperCardApi,
   PaperCollectionApi,
   FigurePlateApi,
+  DiagramApi,
   ComparisonTableApi,
   TimelineApi,
   FollowUpBarApi,
@@ -207,6 +318,7 @@ Composition guidelines:
   - Use \`MetricStrip\` when highlighting 2-4 strong quantitative results or key facts.
   - Use \`PaperCard\` or \`PaperCollection\` with exact canonical \`paperId\`s whenever referencing specific papers.
   - Use \`FigurePlate\` with exact \`figureId\`s returned by \`get_paper_figures\` or \`search_figures\` ONLY when the discussion is specifically about that paper (or the visitor explicitly asks for figures). Avoid showing paper figures in broad overview, bio, or career pages where there is not enough paper context.
+  - Use \`Diagram\` when a clean conceptual architecture flowchart (\`kind="flow"\`), agent/environment interaction loop (\`kind="sequence"\`), or execution/learning lifecycle (\`kind="state"\`) clarifies a method, paper pipeline, or research synthesis—especially when the visitor asks for a diagram or visual explanation. Keep diagrams focused (4-10 nodes/steps) with crisp labels.
   - Use \`ComparisonTable\` when comparing 2+ papers, algorithms, or research themes.
   - Use \`Timeline\` for career history, education, teaching, or research arc questions.
   - End EVERY page with a \`FollowUpBar\` offering 3-4 genuinely insightful, specific next questions.

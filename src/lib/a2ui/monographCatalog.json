@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "protocolVersion": "1.0",
   "catalogId": "https://plympe.com/a2ui/catalogs/monograph/v1/catalog.json",
-  "instructions": "You are composing interactive research pages for Panagiotis Lymperopoulos's personal website.\n\nComposition guidelines:\n- Always put a single root `Column` at the top level.\n- Start with a `SectionHeader` giving a clear editorial title and short kicker.\n- Mix components thoughtfully so each page feels clean, visual, and easy to scan rather than a wall of chat text:\n  - Use `EditorialProse` for crisp synthesis, intuition, and KaTeX math (with optional short `marginalia`).\n  - Use `MetricStrip` when highlighting 2-4 strong quantitative results or key facts.\n  - Use `PaperCard` or `PaperCollection` with exact canonical `paperId`s whenever referencing specific papers.\n  - Use `FigurePlate` with exact `figureId`s returned by `get_paper_figures` or `search_figures` ONLY when the discussion is specifically about that paper (or the visitor explicitly asks for figures). Avoid showing paper figures in broad overview, bio, or career pages where there is not enough paper context.\n  - Use `ComparisonTable` when comparing 2+ papers, algorithms, or research themes.\n  - Use `Timeline` for career history, education, teaching, or research arc questions.\n  - End EVERY page with a `FollowUpBar` offering 3-4 genuinely insightful, specific next questions.\n- NEVER invent a `paperId` or `figureId`. Only use IDs present in the Publication Catalog or returned by tools.",
+  "instructions": "You are composing interactive research pages for Panagiotis Lymperopoulos's personal website.\n\nComposition guidelines:\n- Always put a single root `Column` at the top level.\n- Start with a `SectionHeader` giving a clear editorial title and short kicker.\n- Mix components thoughtfully so each page feels clean, visual, and easy to scan rather than a wall of chat text:\n  - Use `EditorialProse` for crisp synthesis, intuition, and KaTeX math (with optional short `marginalia`).\n  - Use `MetricStrip` when highlighting 2-4 strong quantitative results or key facts.\n  - Use `PaperCard` or `PaperCollection` with exact canonical `paperId`s whenever referencing specific papers.\n  - Use `FigurePlate` with exact `figureId`s returned by `get_paper_figures` or `search_figures` ONLY when the discussion is specifically about that paper (or the visitor explicitly asks for figures). Avoid showing paper figures in broad overview, bio, or career pages where there is not enough paper context.\n  - Use `Diagram` when a clean conceptual architecture flowchart (`kind=\"flow\"`), agent/environment interaction loop (`kind=\"sequence\"`), or execution/learning lifecycle (`kind=\"state\"`) clarifies a method, paper pipeline, or research synthesis—especially when the visitor asks for a diagram or visual explanation. Keep diagrams focused (4-10 nodes/steps) with crisp labels.\n  - Use `ComparisonTable` when comparing 2+ papers, algorithms, or research themes.\n  - Use `Timeline` for career history, education, teaching, or research arc questions.\n  - End EVERY page with a `FollowUpBar` offering 3-4 genuinely insightful, specific next questions.\n- NEVER invent a `paperId` or `figureId`. Only use IDs present in the Publication Catalog or returned by tools.",
   "components": {
     "Column": {
       "type": "object",
@@ -576,6 +576,500 @@
         "figureId"
       ]
     },
+    "Diagram": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "Diagram"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "flow",
+            "sequence",
+            "state"
+          ],
+          "description": "Diagram type: 'flow' for system architectures, pipelines, or taxonomies; 'sequence' for agent/environment/tool interaction loops; 'state' for state machines or lifecycles."
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Concise editorial title displayed above the diagram."
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            },
+            {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+            }
+          ],
+          "description": "Short 1-2 sentence explanatory caption below the diagram."
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "TD",
+            "LR"
+          ],
+          "description": "Flowchart layout direction ('TD' top-down default for crisp readability; 'LR' left-to-right for compact 3-5 node chains). Only used for kind='flow'."
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Short unique group ID referenced by node.group."
+              },
+              "label": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Human-readable group heading."
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Optional visual sub-groups for kind='flow'."
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Short unique node ID (e.g. 'obs', 'planner')."
+              },
+              "label": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Short node title (2-5 words)."
+              },
+              "sublabel": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Optional concise subtitle (e.g. 'LLM prior' or 'MCTS')."
+              },
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "box",
+                  "rounded",
+                  "diamond",
+                  "stadium",
+                  "cylinder"
+                ],
+                "description": "Node shape (default 'rounded'; use 'diamond' for decisions, 'cylinder' for memory/data, 'stadium' for inputs/outputs)."
+              },
+              "group": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Optional group ID matching an entry in groups."
+              },
+              "emphasis": {
+                "type": "string",
+                "enum": [
+                  "default",
+                  "accent",
+                  "muted"
+                ],
+                "description": "Visual weight: 'accent' for key novel modules, 'muted' for external/fixed inputs, 'default' otherwise."
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Nodes for kind='flow' (aim for 4-10 clean nodes, max 14)."
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Source node ID."
+              },
+              "to": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Target node ID."
+              },
+              "label": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Optional concise edge label (1-4 words)."
+              },
+              "style": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "dashed"
+                ],
+                "description": "Line style ('solid' for primary data/control flow, 'dashed' for feedback/optional links)."
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Directed edges between nodes for kind='flow'."
+        },
+        "actors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Short unique participant ID (e.g. 'agent', 'env')."
+              },
+              "label": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Display name (e.g. 'Neurosymbolic Agent')."
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Participants for kind='sequence' (aim for 2-5 actors)."
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Sender actor ID."
+              },
+              "to": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Receiver actor ID."
+              },
+              "label": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Concise message or action description."
+              },
+              "style": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "dashed"
+                ],
+                "description": "'solid' for actions/calls, 'dashed' for observations/responses."
+              },
+              "note": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Optional brief annotation shown alongside the step."
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Ordered interaction messages for kind='sequence' (aim for 3-10 steps)."
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Short unique state ID."
+              },
+              "label": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Readable state label."
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Named states for kind='state' (aim for 3-8 states)."
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Source state ID, or 'START' for the initial entry point."
+              },
+              "to": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Target state ID, or 'END' for a terminal state."
+              },
+              "label": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/DataBinding"
+                  },
+                  {
+                    "$ref": "common_types.json#/$defs/FunctionCall",
+                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  }
+                ],
+                "description": "Optional transition trigger or condition."
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Directed transitions for kind='state'."
+        }
+      },
+      "required": [
+        "component",
+        "kind"
+      ]
+    },
     "ComparisonTable": {
       "type": "object",
       "properties": {
@@ -909,6 +1403,9 @@
         },
         {
           "$ref": "#/components/FigurePlate"
+        },
+        {
+          "$ref": "#/components/Diagram"
         },
         {
           "$ref": "#/components/ComparisonTable"

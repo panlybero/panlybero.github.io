@@ -8,6 +8,7 @@ import { publications, type Publication } from "../../lib/data";
 import figuresManifestData from "../../lib/a2ui/figuresManifest.json";
 import {
   ComparisonTableApi,
+  DiagramApi,
   EditorialProseApi,
   FigurePlateApi,
   FollowUpBarApi,
@@ -20,6 +21,8 @@ import {
   SectionHeaderApi,
   TimelineApi,
 } from "../../lib/a2ui/catalogSchema";
+import { DiagramPlate } from "./DiagramPlate";
+import type { DiagramSpec } from "../../lib/a2ui/diagramCompiler";
 
 export interface FigureEntry {
   id: string;
@@ -547,6 +550,35 @@ const FollowUpBarComponent = createComponentImplementation(
   },
 );
 
+const DiagramComponent = createComponentImplementation(
+  DiagramApi,
+  ({ props, context }) => {
+    const surface = useA2uiSurface();
+    const spec: DiagramSpec = {
+      kind: props.kind,
+      title: props.title,
+      caption: props.caption,
+      direction: props.direction,
+      groups: props.groups,
+      nodes: props.nodes,
+      edges: props.edges,
+      actors: props.actors,
+      steps: props.steps,
+      states: props.states,
+      transitions: props.transitions,
+    };
+
+    return (
+      <DiagramPlate
+        spec={spec}
+        onAskAbout={(query) =>
+          dispatchAskQuery(surface, context.componentModel.id, query)
+        }
+      />
+    );
+  },
+);
+
 export function buildMonographRuntimeCatalog() {
   return basicCatalog.derive({
     catalogId: MONOGRAPH_CATALOG_ID,
@@ -558,6 +590,7 @@ export function buildMonographRuntimeCatalog() {
       PaperCardComponent,
       PaperCollectionComponent,
       FigurePlateComponent,
+      DiagramComponent,
       ComparisonTableComponent,
       TimelineComponent,
       FollowUpBarComponent,
