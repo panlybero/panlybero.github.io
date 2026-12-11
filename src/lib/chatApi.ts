@@ -287,8 +287,10 @@ class ChatApiService {
     const targetUrl = `${this.baseUrl}/api/submit-transcript`;
 
     try {
+      // Use text/plain (CORS-safelisted) so sendBeacon never triggers an OPTIONS
+      // preflight that fails due to sendBeacon's implicit credentials:'include'.
       if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-        const blob = new Blob([payload], { type: 'application/json' });
+        const blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
         if (navigator.sendBeacon(targetUrl, blob)) {
           return true;
         }
@@ -296,7 +298,7 @@ class ChatApiService {
 
       void fetch(targetUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
         body: payload,
         keepalive: true,
       }).catch((err) => {
