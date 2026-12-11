@@ -14,6 +14,7 @@ import {
   buildMonographRuntimeCatalog,
   MonographMarkdown,
 } from "./monographCatalog";
+import SiteInfoPopover from "./SiteInfoPopover";
 
 interface ComposeStep {
   id: string;
@@ -833,16 +834,17 @@ const LivingMonograph: React.FC<LivingMonographProps> = ({ children }) => {
           </section>
 
           <div className="lm-landing-footnote">
-            <span>
-              Interactive pages are composed on demand as you explore. Prefer the
-              traditional layout?
-            </span>
+            <SiteInfoPopover
+              align="center"
+              onOpenClassic={() => setViewMode("classic")}
+            />
+            <span className="lm-footnote-sep" aria-hidden="true">·</span>
             <button
               type="button"
               className="lm-inline-link"
               onClick={() => setViewMode("classic")}
             >
-              Open Classic View →
+              Classic View →
             </button>
           </div>
         </motion.div>
@@ -1069,6 +1071,11 @@ const LivingMonograph: React.FC<LivingMonographProps> = ({ children }) => {
                 <div className="lm-chat-header-top">
                   <div className="lm-chat-title-group">
                     <span className="lm-chat-title">Research Assistant</span>
+                    <SiteInfoPopover
+                      compact
+                      align="left"
+                      onOpenClassic={() => setViewMode("classic")}
+                    />
                     <span className={`lm-agent-dot mini ${backendStatus}`}>
                       <span className="lm-dot-circle" />
                       {backendStatus === "ready"
