@@ -2865,6 +2865,10 @@ html.dark .lm-chat-user {
   border-color: var(--marginalia);
 }
 
+.lm-chat-assistant.is-streaming {
+  border-color: var(--accent);
+}
+
 .lm-chat-sources {
   display: flex;
   flex-wrap: wrap;

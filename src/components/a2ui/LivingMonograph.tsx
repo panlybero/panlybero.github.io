@@ -1132,28 +1132,49 @@ const LivingMonograph: React.FC<LivingMonographProps> = ({ children }) => {
                   return (
                     <div
                       key={msg.id}
-                      className={`lm-chat-assistant${msg.isError ? " is-error" : ""}`}
+                      className={`lm-chat-assistant${msg.isError ? " is-error" : ""}${
+                        msg.isStreaming ? " is-streaming" : ""
+                      }`}
                     >
-                      {msg.isStreaming && !msg.text ? (
-                        <div className="msg-steps">
-                          {steps.map((step) => (
-                            <div
-                              key={step.id}
-                              className={`msg-step${step.state === "active" ? " active" : ""}`}
-                            >
+                      {msg.isStreaming && !msg.text.trim() ? (
+                        <div className="msg-steps" aria-live="polite">
+                          {steps.map((step) => {
+                            const displayLabel =
+                              step.state === "active" &&
+                              step.label === "Connecting to Research Assistant..." &&
+                              elapsedSeconds >= 4
+                                ? "Waking up server…"
+                                : step.label;
+                            return (
+                              <div
+                                key={step.id}
+                                className={`msg-step${step.state === "active" ? " active" : ""}`}
+                              >
+                                <span className="msg-step-main">
+                                  {step.state === "done" ? (
+                                    <span className="lm-step-check" aria-hidden="true">✓</span>
+                                  ) : (
+                                    <span className="lm-step-spinner" aria-hidden="true" />
+                                  )}
+                                  <span>{displayLabel}</span>
+                                </span>
+                                {step.state === "active" && elapsedSeconds >= 2 ? (
+                                  <span className="msg-step-time">{elapsedSeconds}s</span>
+                                ) : null}
+                              </div>
+                            );
+                          })}
+                          {activeSteps.length === 0 ? (
+                            <div className="msg-step active">
                               <span className="msg-step-main">
-                                {step.state === "done" ? (
-                                  <span className="lm-step-check" aria-hidden="true">✓</span>
-                                ) : (
-                                  <span className="lm-step-spinner" aria-hidden="true" />
-                                )}
-                                <span>{step.label}</span>
+                                <span className="lm-step-spinner" aria-hidden="true" />
+                                <span>Thinking…</span>
                               </span>
-                              {step.state === "active" && elapsedSeconds >= 2 ? (
+                              {elapsedSeconds >= 2 ? (
                                 <span className="msg-step-time">{elapsedSeconds}s</span>
                               ) : null}
                             </div>
-                          ))}
+                          ) : null}
                         </div>
                       ) : (
                         <>
@@ -1167,25 +1188,39 @@ const LivingMonograph: React.FC<LivingMonographProps> = ({ children }) => {
                             </div>
                           ) : null}
 
-                          {msg.text ? (
+                          {msg.text.trim() ? (
                             <div className="lm-chat-markdown">
                               <MonographMarkdown markdown={msg.text} />
                             </div>
                           ) : null}
 
-                          {msg.isStreaming && !msg.linkedSurfaceId && activeSteps.length > 0 ? (
+                          {msg.isStreaming && !msg.linkedSurfaceId ? (
                             <div className="lm-chat-pending-steps" aria-live="polite">
-                              {activeSteps.map((step) => (
-                                <div key={step.id} className="msg-step active">
+                              {activeSteps.length > 0 ? (
+                                activeSteps.map((step) => (
+                                  <div key={step.id} className="msg-step active">
+                                    <span className="msg-step-main">
+                                      <span className="lm-step-spinner" aria-hidden="true" />
+                                      <span>{step.label}</span>
+                                    </span>
+                                    {elapsedSeconds >= 2 ? (
+                                      <span className="msg-step-time">{elapsedSeconds}s</span>
+                                    ) : null}
+                                  </div>
+                                ))
+                              ) : (
+                                <div className="msg-step active">
                                   <span className="msg-step-main">
                                     <span className="lm-step-spinner" aria-hidden="true" />
-                                    <span>{step.label}</span>
+                                    <span>
+                                      {isComposingPage ? "Composing new page…" : "Working…"}
+                                    </span>
                                   </span>
                                   {elapsedSeconds >= 2 ? (
                                     <span className="msg-step-time">{elapsedSeconds}s</span>
                                   ) : null}
                                 </div>
-                              ))}
+                              )}
                             </div>
                           ) : null}
 
